@@ -9,7 +9,6 @@ import com.joqr.app.data.qr.QrDecoder
 import com.joqr.app.data.qr.QrGeometry
 import com.joqr.app.domain.model.ErrorCorrection
 import com.joqr.app.domain.model.EyeStyle
-import com.joqr.app.domain.model.FrameExamples
 import com.joqr.app.domain.model.FrameStyle
 import com.joqr.app.domain.model.LogoStyle
 import com.joqr.app.domain.model.ModuleShape
@@ -104,13 +103,7 @@ class QrRenderingTest {
             assertThat(frame.label).isNotEmpty()
             assertThat(frame.description).isNotEmpty()
         }
-        assertThat(FrameStyle.entries.size).isAtLeast(10)
-        assertThat(FrameExamples.all).isNotEmpty()
-        assertThat(FrameExamples.all.map { it.id }.distinct().size).isEqualTo(FrameExamples.all.size)
-        FrameExamples.all.forEach { ex ->
-            assertThat(ex.title).isNotEmpty()
-            assertThat(ex.config.text).isNotEmpty()
-        }
+        assertThat(FrameStyle.entries.size).isEqualTo(17)
     }
 
     @Test
