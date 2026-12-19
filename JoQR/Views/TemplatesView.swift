@@ -2,7 +2,14 @@
 
 import SwiftUI
 
+struct TemplatesView: View {
+    var body: some View {
+        TemplatesSheetView(showCloseButton: false)
+    }
+}
+
 struct TemplatesSheetView: View {
+    var showCloseButton: Bool = true
     @EnvironmentObject private var store: JoQrStore
     @Environment(\.dismiss) private var dismiss
     @State private var selectedCategory = "All"
@@ -52,7 +59,12 @@ struct TemplatesSheetView: View {
                                 store.style = template.style.applied(to: store.style)
                                 HapticsAndSound.shared.tap(enabled: store.hapticsEnabled)
                                 store.showToast("Applied \(template.name)")
-                                dismiss()
+                                if showCloseButton {
+                                    dismiss()
+                                } else {
+                                    store.createStep = 2
+                                    store.selectedTab = 0
+                                }
                             } label: {
                                 VStack(alignment: .leading, spacing: 8) {
                                     QrCanvasView(
@@ -97,8 +109,10 @@ struct TemplatesSheetView: View {
             .navigationTitle("Style Templates")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { dismiss() }
+                if showCloseButton {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Close") { dismiss() }
+                    }
                 }
             }
         }

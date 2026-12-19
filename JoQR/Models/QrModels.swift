@@ -392,50 +392,6 @@ struct QrStyle: Codable, Equatable {
 
 // MARK: - Presets & Palettes
 
-struct QrTemplate: Identifiable, Codable, Equatable {
-    let id: String
-    let name: String
-    let category: String
-    let subtitle: String
-    let moduleShape: ModuleShape
-    let eyeStyle: EyeStyle
-    let foregroundHex: String
-    let backgroundHex: String
-    let gradientType: GradientType
-    let gradientStartHex: String
-    let gradientEndHex: String
-    let gradientAngle: Double
-    let eyeOuterHex: String?
-    let eyeInnerHex: String?
-    let frameStyle: FrameStyle
-    let frameText: String
-    let framePrimaryHex: String
-    let frameAccentHex: String
-    let frameTextHex: String
-
-    func apply(to current: QrStyle) -> QrStyle {
-        var next = current
-        next.moduleShape = moduleShape
-        next.eyeStyle = eyeStyle
-        next.foregroundHex = foregroundHex
-        next.backgroundHex = backgroundHex
-        next.transparentBackground = false
-        next.gradientType = gradientType
-        next.gradientStartHex = gradientStartHex
-        next.gradientMidHex = nil
-        next.gradientEndHex = gradientEndHex
-        next.gradientAngle = gradientAngle
-        next.eyeOuterHex = eyeOuterHex
-        next.eyeInnerHex = eyeInnerHex
-        next.frameStyle = frameStyle
-        next.frameText = frameText
-        next.framePrimaryHex = framePrimaryHex
-        next.frameAccentHex = frameAccentHex
-        next.frameTextHex = frameTextHex
-        return next
-    }
-}
-
 struct DuotonePalette: Identifiable {
     let name: String
     let fg: String

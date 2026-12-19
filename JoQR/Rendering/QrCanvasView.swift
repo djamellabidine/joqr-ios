@@ -129,13 +129,12 @@ struct QrCanvasView: View {
                         layer.draw(resolved, in: aspectFillRect(for: uiImage.size, inside: imgRect))
                     } else if let preset = LogoPreset.find(style.logoPresetId) {
                         layer.fill(Path(imgRect), with: .color(Color(argbHex: preset.tintHex).opacity(0.14)))
-                        let sym = layer.resolve(
-                            Image(systemName: preset.systemName)
-                                .symbolRenderingMode(.monochrome)
-                                .foregroundStyle(Color(argbHex: preset.tintHex))
-                        )
-                        let inset = imgRect.insetBy(dx: imgRect.width * 0.22, dy: imgRect.height * 0.22)
-                        layer.draw(sym, in: inset)
+                        let config = UIImage.SymbolConfiguration(pointSize: max(32, imgRect.width * 0.6), weight: .semibold)
+                        if let symImg = UIImage(systemName: preset.systemName, withConfiguration: config)?
+                            .withTintColor(UIColor(argbHex: preset.tintHex), renderingMode: .alwaysOriginal) {
+                            let inset = imgRect.insetBy(dx: imgRect.width * 0.22, dy: imgRect.height * 0.22)
+                            layer.draw(Image(uiImage: symImg), in: aspectFillRect(for: symImg.size, inside: inset))
+                        }
                     }
                 }
             }
