@@ -406,14 +406,14 @@ enum ExportFormat: String, CaseIterable, Identifiable {
 struct QrStyle: Codable, Equatable {
     var moduleShape: ModuleShape = .rounded
     var eyeStyle: EyeStyle = .squircle
-    var foregroundHex: String = "#FF0F172A"
+    var foregroundHex: String = "#FF000000"
     var backgroundHex: String = "#FFFFFFFF"
     var transparentBackground: Bool = false
 
-    var gradientType: GradientType = .linear
+    var gradientType: GradientType = .none
     var gradientStartHex: String = "#FF10B981"
     var gradientMidHex: String? = "#FF0891B2"
-    var gradientEndHex: String = "#FF4F46E5"
+    var gradientEndHex: String = "#FF0EA5E9"
     var gradientAngle: Double = 45
 
     var eyeOuterHex: String? = nil
@@ -433,9 +433,9 @@ struct QrStyle: Codable, Equatable {
 
     var frameStyle: FrameStyle = .none
     var frameText: String = "SCAN ME"
-    var framePrimaryHex: String = "#FF4F46E5"
-    var frameAccentHex: String = "#FF22D3EE"
-    var frameTextHex: String = "#FF0F172A"
+    var framePrimaryHex: String = "#FF0EA5E9"
+    var frameAccentHex: String = "#FF10B981"
+    var frameTextHex: String = "#FFFFFFFF"
     var frameQrScale: Double = 1.0
     var qrPreviewScale: Double = 1.0
     var elevatedCardPreview: Bool = true
