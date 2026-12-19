@@ -288,10 +288,7 @@ final class JoQrStore: ObservableObject {
            let items = try? JSONDecoder().decode([SavedDesign].self, from: data) {
             savedDesigns = items
         } else {
-            savedDesigns = [
-                SavedDesign(name: "JoQR Website", contentType: .url, fields: QrContentFields(), style: QrStyle(), isFavorite: true),
-                SavedDesign(name: "Studio Wi-Fi", contentType: .wifi, fields: QrContentFields(), style: QrStyle())
-            ]
+            savedDesigns = []
         }
         if let data = UserDefaults.standard.data(forKey: scansKey),
            let items = try? JSONDecoder().decode([ScanRecord].self, from: data) {
