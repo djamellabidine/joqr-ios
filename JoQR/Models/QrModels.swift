@@ -401,7 +401,7 @@ struct QrStyle: Codable, Equatable {
     var logoPadding: Double = 8
     var autoRaiseErrorCorrection: Bool = true
 
-    var frameStyle: FrameStyle = .cornerBrackets
+    var frameStyle: FrameStyle = .none
     var frameText: String = "SCAN ME"
     var framePrimaryHex: String = "#FF4F46E5"
     var frameAccentHex: String = "#FF22D3EE"
