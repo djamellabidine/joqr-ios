@@ -58,7 +58,7 @@ struct LocalizedCopy {
                 frameExamples: "Frame examples", frameQrSize: "QR size in frame",
                 externalLogo: "External logo image", choosePhoto: "Choose Photo", removeLogo: "Remove",
                 chooseTitle: "What do you want to encode?", chooseSub: "Pick a format below to start creating your QR code",
-                contentSub: "Fill in your details below — everything stays private on your iPhone"
+                contentSub: "Fill in your details below — everything stays private on your device"
             )
         case .ar:
             return .init(
@@ -100,7 +100,7 @@ struct LocalizedCopy {
                 frameExamples: "Ejemplos de marcos", frameQrSize: "Tamaño del QR en marco",
                 externalLogo: "Logo externo de Fotos", choosePhoto: "Elegir foto", removeLogo: "Quitar",
                 chooseTitle: "¿Qué deseas codificar?", chooseSub: "Elige un formato QR para comenzar",
-                contentSub: "Completa los datos abajo — todo permanece privado en tu iPhone"
+                contentSub: "Completa los datos abajo — todo permanece privado en tu dispositivo"
             )
         case .fr:
             return .init(
@@ -121,7 +121,7 @@ struct LocalizedCopy {
                 frameExamples: "Exemples de cadres", frameQrSize: "Taille du QR dans le cadre",
                 externalLogo: "Logo externe (Photos)", choosePhoto: "Choisir photo", removeLogo: "Retirer",
                 chooseTitle: "Que souhaitez-vous encoder ?", chooseSub: "Choisissez un format QR pour commencer",
-                contentSub: "Renseignez les champs ci-dessous — tout reste privé sur votre iPhone"
+                contentSub: "Renseignez les champs ci-dessous — tout reste privé sur votre appareil"
             )
         case .de:
             return .init(
@@ -142,7 +142,7 @@ struct LocalizedCopy {
                 frameExamples: "Rahmen-Beispiele", frameQrSize: "QR-Größe im Rahmen",
                 externalLogo: "Externes Logo (Fotos)", choosePhoto: "Foto wählen", removeLogo: "Entfernen",
                 chooseTitle: "Was möchten Sie kodieren?", chooseSub: "Wählen Sie ein QR-Format für den Start",
-                contentSub: "Details unten eingeben — alles bleibt privat auf Ihrem iPhone"
+                contentSub: "Details unten eingeben — alles bleibt privat auf Ihrem Gerät"
             )
         }
     }

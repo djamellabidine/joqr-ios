@@ -20,7 +20,7 @@ enum AppAppearance: String, CaseIterable, Codable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .system: "Matches iPhone appearance"
+        case .system: "Matches device appearance"
         case .light: "Clean bright surfaces"
         case .dark: "Low-glare night theme"
         case .amoled: "OLED pure black contrast"

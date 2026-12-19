@@ -239,7 +239,7 @@ struct LogoTabView: View {
                 }
             }
 
-            SectionCard(title: store.copy.externalLogo, description: "Pick any PNG, JPG, HEIC, or WebP image from your iPhone Photos.") {
+            SectionCard(title: store.copy.externalLogo, description: "Pick any PNG, JPG, HEIC, or WebP image from your Photos library.") {
                 VStack(spacing: 12) {
                     HStack(spacing: 10) {
                         PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
