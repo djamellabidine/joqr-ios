@@ -375,6 +375,9 @@ struct CreateView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 8)
 
+                Divider()
+                    .opacity(0.6)
+
                 ScrollView {
                     Group {
                         switch store.studioTab {
@@ -386,9 +389,12 @@ struct CreateView: View {
                         }
                     }
                     .padding(.horizontal, 16)
+                    .padding(.top, 10)
                     .padding(.bottom, 28)
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .background(store.appearance == .amoled ? Color.black : Color(.systemGroupedBackground))
         }
     }
 
