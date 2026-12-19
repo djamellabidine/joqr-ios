@@ -95,7 +95,12 @@ struct CreateView: View {
 
     private func stepChip(index: Int, title: String, icon: String) -> some View {
         let active = store.createStep == index
+        let locked = index == 2 && !store.fields.isValid(for: store.contentType)
         return Button {
+            if locked {
+                store.showToast("Please enter your content first")
+                return
+            }
             withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                 store.createStep = index
             }
@@ -110,6 +115,7 @@ struct CreateView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .foregroundStyle(active ? .white : .secondary)
+            .opacity(locked ? 0.45 : 1.0)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(active ? Color.accentColor : Color.clear)
@@ -232,6 +238,10 @@ struct CreateView: View {
                     .buttonStyle(.plain)
 
                     Button {
+                        guard store.fields.isValid(for: store.contentType) else {
+                            store.showToast("Please enter your content first")
+                            return
+                        }
                         store.createStep = 2
                     } label: {
                         HStack(spacing: 6) {
@@ -244,7 +254,7 @@ struct CreateView: View {
                         .padding(.vertical, 14)
                         .background(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(Color.accentColor)
+                                .fill(Color.accentColor.opacity(store.fields.isValid(for: store.contentType) ? 1.0 : 0.45))
                         )
                     }
                     .buttonStyle(.plain)

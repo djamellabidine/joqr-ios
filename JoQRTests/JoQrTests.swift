@@ -5,7 +5,18 @@ import XCTest
 
 final class JoQRTests: XCTestCase {
     func testPayloadFormattingAllTypes() {
-        let fields = QrContentFields()
+        var fields = QrContentFields()
+        fields.url = "https://joqr.app"
+        fields.text = "Hello from JoQR!"
+        fields.wifiSsid = "StudioWiFi"
+        fields.wifiPassword = "secret"
+        fields.vcardName = "Djamel Labidine"
+        fields.emailTo = "contact@joqr.app"
+        fields.phone = "+1234567890"
+        fields.smsNumber = "+1234567890"
+        fields.geoLat = "36.7538"
+        fields.geoLon = "3.0588"
+        fields.eventTitle = "Launch Event"
         XCTAssertEqual(fields.payload(for: .url), "https://joqr.app")
         XCTAssertTrue(fields.payload(for: .wifi).hasPrefix("WIFI:T:"))
         XCTAssertTrue(fields.payload(for: .vcard).contains("BEGIN:VCARD"))
@@ -15,6 +26,13 @@ final class JoQRTests: XCTestCase {
         XCTAssertTrue(fields.payload(for: .geo).hasPrefix("geo:"))
         XCTAssertTrue(fields.payload(for: .event).contains("BEGIN:VEVENT"))
         XCTAssertFalse(fields.payload(for: .text).isEmpty)
+    }
+
+    func testEmptyContentIsInvalidByDefault() {
+        let fields = QrContentFields()
+        for type in QrContentType.allCases {
+            XCTAssertFalse(fields.isValid(for: type))
+        }
     }
 
     func testMatrixGenerationAndFinderZones() {
