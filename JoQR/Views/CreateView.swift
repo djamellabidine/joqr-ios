@@ -358,6 +358,12 @@ struct CreateView: View {
                         showFrame: true
                     )
                     .frame(height: previewHeight * CGFloat(min(max(store.style.qrPreviewScale, 0.50), 1.0)))
+                    .padding(store.style.elevatedCardPreview ? 12 : 0)
+                    .background(
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .fill(store.style.elevatedCardPreview ? Color(.secondarySystemGroupedBackground) : Color.clear)
+                            .shadow(color: store.style.elevatedCardPreview ? Color.black.opacity(0.08) : .clear, radius: 12, y: 6)
+                    )
                     .padding(.vertical, 10)
                     .padding(.horizontal, 24)
                     .frame(maxWidth: .infinity, minHeight: previewHeight)

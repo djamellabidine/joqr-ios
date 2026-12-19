@@ -104,6 +104,9 @@ struct ShapeTabView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+
+                    Toggle("Elevated card preview", isOn: $store.style.elevatedCardPreview)
+                        .font(.subheadline)
                 }
             }
         }
@@ -181,6 +184,17 @@ struct ColorTabView: View {
                         colorRow("Module color", hex: $store.style.foregroundHex)
                     } else {
                         colorRow("Start color", hex: $store.style.gradientStartHex)
+                        Toggle("3-stop middle color", isOn: Binding(
+                            get: { store.style.gradientMidHex != nil },
+                            set: { store.style.gradientMidHex = $0 ? "#FF0891B2" : nil }
+                        ))
+                        .font(.subheadline)
+                        if store.style.gradientMidHex != nil {
+                            colorRow("Middle color", hex: Binding(
+                                get: { store.style.gradientMidHex ?? "#FF0891B2" },
+                                set: { store.style.gradientMidHex = $0 }
+                            ))
+                        }
                         colorRow("End color", hex: $store.style.gradientEndHex)
                         if store.style.gradientType == .linear || store.style.gradientType == .sweep {
                             VStack(alignment: .leading, spacing: 4) {

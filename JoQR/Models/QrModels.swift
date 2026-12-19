@@ -408,6 +408,7 @@ struct QrStyle: Codable, Equatable {
     var frameTextHex: String = "#FF0F172A"
     var frameQrScale: Double = 1.0
     var qrPreviewScale: Double = 1.0
+    var elevatedCardPreview: Bool = true
 
     var effectiveErrorCorrection: ErrorCorrectionLevel {
         (logoEnabled && autoRaiseErrorCorrection) ? .h : errorCorrection
