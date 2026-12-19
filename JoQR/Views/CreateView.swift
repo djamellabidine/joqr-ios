@@ -347,36 +347,40 @@ struct CreateView: View {
         GeometryReader { geo in
             let previewHeight = min(max(geo.size.height * 0.34, 190), 280)
             VStack(spacing: 0) {
-                // Clean QR-only preview
-                Button {
-                    showFullscreenPreview = true
-                } label: {
-                    QrCanvasView(
-                        matrix: store.currentMatrix,
-                        style: store.style,
-                        logoImage: store.activeLogoImage,
-                        showFrame: true
-                    )
-                    .frame(height: previewHeight * CGFloat(min(max(store.style.qrPreviewScale, 0.50), 1.0)))
-                    .padding(store.style.elevatedCardPreview ? 12 : 0)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(store.style.elevatedCardPreview ? Color(.secondarySystemGroupedBackground) : Color.clear)
-                            .shadow(color: store.style.elevatedCardPreview ? Color.black.opacity(0.08) : .clear, radius: 12, y: 6)
-                    )
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 24)
-                    .frame(maxWidth: .infinity, minHeight: previewHeight)
+                // Clean QR-only preview (opaque backing so scrolled controls never show behind it)
+                VStack(spacing: 0) {
+                    Button {
+                        showFullscreenPreview = true
+                    } label: {
+                        QrCanvasView(
+                            matrix: store.currentMatrix,
+                            style: store.style,
+                            logoImage: store.activeLogoImage,
+                            showFrame: true
+                        )
+                        .frame(height: previewHeight * CGFloat(min(max(store.style.qrPreviewScale, 0.50), 1.0)))
+                        .padding(store.style.elevatedCardPreview ? 12 : 0)
+                        .background(
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(store.style.elevatedCardPreview ? Color(.secondarySystemGroupedBackground) : Color.clear)
+                                .shadow(color: store.style.elevatedCardPreview ? Color.black.opacity(0.08) : .clear, radius: 12, y: 6)
+                        )
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, 24)
+                        .frame(maxWidth: .infinity, minHeight: previewHeight)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("QR code preview. Tap to expand.")
+
+                    studioTabBar
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 8)
+
+                    Divider()
+                        .opacity(0.6)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("QR code preview. Tap to expand.")
-
-                studioTabBar
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 8)
-
-                Divider()
-                    .opacity(0.6)
+                .background(store.appearance == .amoled ? Color.black : Color(.systemGroupedBackground))
+                .zIndex(2)
 
                 ScrollView {
                     Group {
@@ -392,6 +396,7 @@ struct CreateView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 28)
                 }
+                .clipped()
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             .background(store.appearance == .amoled ? Color.black : Color(.systemGroupedBackground))
