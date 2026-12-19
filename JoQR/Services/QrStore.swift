@@ -117,10 +117,13 @@ final class JoQrStore: ObservableObject {
 
     private var logosDirectory: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let dir = docs.appendingPathComponent("Logos", isDirectory: true)
+        var dir = docs.appendingPathComponent("Logos", isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
+        var rv = URLResourceValues()
+        rv.isExcludedFromBackup = true
+        try? dir.setResourceValues(rv)
         return dir
     }
 

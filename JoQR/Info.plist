@@ -22,6 +22,13 @@
     <string>1</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+    </dict>
     <key>NSCameraUsageDescription</key>
     <string>JoQR uses the camera to scan QR codes and barcodes directly on your iPhone.</string>
     <key>NSPhotoLibraryUsageDescription</key>
