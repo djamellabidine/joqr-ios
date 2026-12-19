@@ -329,36 +329,66 @@ enum LogoBackdropMode: String, CaseIterable, Codable, Identifiable {
 }
 
 enum FrameStyle: String, CaseIterable, Codable, Identifiable {
-    case none, simple, pillBadge, cornerBrackets, minimalCard, gradientBorder, speechBubble, ribbonTag, doubleBorder, neonGlow
+    case none
+    case simple
+    case topBubble
+    case bottomBubble
+    case pillBadge
+    case envelope
+    case scriptText
+    case curvedArrow
+    case plainBottom
+    case shoppingBag
+    case speedLines
+    case takeawayBag
+    case giftBox
+    case coffeeCup
+    case deliveryScooter
+    case chefHat
+    case notchBar
     var id: String { rawValue }
 
     var label: String {
         switch self {
         case .none: "None"
-        case .simple: "Simple"
-        case .pillBadge: "Pill Badge"
-        case .cornerBrackets: "Scan Brackets"
-        case .minimalCard: "Minimal Card"
-        case .gradientBorder: "Gradient Border"
-        case .speechBubble: "Speech Bubble"
-        case .ribbonTag: "Ribbon Banner"
-        case .doubleBorder: "Double Border"
-        case .neonGlow: "Neon Glow"
+        case .simple: "Solid Bar"
+        case .topBubble: "Top Bubble"
+        case .bottomBubble: "Bottom Bubble"
+        case .pillBadge: "Badge Pill"
+        case .envelope: "Envelope"
+        case .scriptText: "Script"
+        case .curvedArrow: "Curved Arrow"
+        case .plainBottom: "Minimal"
+        case .shoppingBag: "Shopping Bag"
+        case .speedLines: "Action Lines"
+        case .takeawayBag: "Takeaway"
+        case .giftBox: "Gift Box"
+        case .coffeeCup: "Coffee Cup"
+        case .deliveryScooter: "Delivery"
+        case .chefHat: "Chef Hat"
+        case .notchBar: "Notch Bar"
         }
     }
 
     var description: String {
         switch self {
-        case .none: "Standalone QR code"
-        case .simple: "Full-width CTA footer"
-        case .pillBadge: "Floating CTA capsule"
-        case .cornerBrackets: "Viewfinder brackets + pill"
-        case .minimalCard: "Outline + soft card"
-        case .gradientBorder: "Two-tone frame + pill"
-        case .speechBubble: "Pointer arrow + bubble"
-        case .ribbonTag: "Notched ribbon banner"
-        case .doubleBorder: "Dual-line plaque"
-        case .neonGlow: "Luminous glow frame"
+        case .none: "No frame"
+        case .simple: "Bordered box + bottom bar"
+        case .topBubble: "Pointer bubble above QR"
+        case .bottomBubble: "Pointer bubble below QR"
+        case .pillBadge: "Icon capsule under QR"
+        case .envelope: "Open mail envelope"
+        case .scriptText: "Brush script + underline"
+        case .curvedArrow: "Curved arrow + script"
+        case .plainBottom: "Clean box + bold text"
+        case .shoppingBag: "Tote bag with handles"
+        case .speedLines: "Dynamic speed rays"
+        case .takeawayBag: "Cup & paper food bag"
+        case .giftBox: "Ribbon bow gift box"
+        case .coffeeCup: "Steaming mug & saucer"
+        case .deliveryScooter: "Scooter delivery box"
+        case .chefHat: "Toque chef hat frame"
+        case .notchBar: "Pointed footer bar"
         }
     }
 }
@@ -444,14 +474,14 @@ struct FrameExample: Identifiable {
     let textHex: String
 
     static let all: [FrameExample] = [
-        .init(id: "scan_brackets", title: "Scan Me", subtitle: "Indigo · Brackets", style: .cornerBrackets, text: "SCAN ME", primaryHex: "#FF4F46E5", accentHex: "#FF22D3EE", textHex: "#FF0F172A"),
-        .init(id: "wifi_pill", title: "Join Wi-Fi", subtitle: "Teal · Pill Badge", style: .pillBadge, text: "JOIN WI-FI", primaryHex: "#FF0E7490", accentHex: "#FF67E8F9", textHex: "#FFFFFFFF"),
-        .init(id: "cafe_menu", title: "View Menu", subtitle: "Warm · Minimal Card", style: .minimalCard, text: "VIEW MENU", primaryHex: "#FF7C2D12", accentHex: "#FFF59E0B", textHex: "#FFFFFFFF"),
-        .init(id: "vip_ribbon", title: "VIP Pass", subtitle: "Plum · Ribbon", style: .ribbonTag, text: "VIP ACCESS", primaryHex: "#FF7E22CE", accentHex: "#FFF472B6", textHex: "#FFFFFFFF"),
-        .init(id: "social_bubble", title: "Follow Us", subtitle: "Cobalt · Bubble", style: .speechBubble, text: "FOLLOW US", primaryHex: "#FF1D4ED8", accentHex: "#FF60A5FA", textHex: "#FFFFFFFF"),
-        .init(id: "pay_gradient", title: "Scan to Pay", subtitle: "Emerald · Gradient", style: .gradientBorder, text: "SCAN TO PAY", primaryHex: "#FF047857", accentHex: "#FF10B981", textHex: "#FFFFFFFF"),
-        .init(id: "luxury_plaque", title: "Authentic", subtitle: "Gold · Double Line", style: .doubleBorder, text: "AUTHENTIC", primaryHex: "#FF1E293B", accentHex: "#FFD97706", textHex: "#FFFDE68A"),
-        .init(id: "cyber_neon", title: "Open Link", subtitle: "Cyber · Neon Glow", style: .neonGlow, text: "OPEN LINK", primaryHex: "#FF090D1A", accentHex: "#FF22D3EE", textHex: "#FFFFFFFF")
+        .init(id: "cafe_cup", title: "Coffee Menu", subtitle: "Espresso · Cup", style: .coffeeCup, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF10B981", textHex: "#FF0F172A"),
+        .init(id: "chef_menu", title: "Restaurant", subtitle: "Chef Hat · Menu", style: .chefHat, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FFF59E0B", textHex: "#FFFFFFFF"),
+        .init(id: "takeaway", title: "Order Food", subtitle: "Takeaway · Bag", style: .takeawayBag, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF059669", textHex: "#FFFFFFFF"),
+        .init(id: "delivery", title: "Delivery", subtitle: "Scooter · Express", style: .deliveryScooter, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF4F46E5", textHex: "#FFFFFFFF"),
+        .init(id: "shop_bag", title: "Retail Bag", subtitle: "Tote · Store", style: .shoppingBag, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF0891B2", textHex: "#FFFFFFFF"),
+        .init(id: "gift_bow", title: "Gift Card", subtitle: "Ribbon · Bow", style: .giftBox, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FFE11D48", textHex: "#FFFFFFFF"),
+        .init(id: "mail_env", title: "Contact Mail", subtitle: "Open Envelope", style: .envelope, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF2563EB", textHex: "#FFFFFFFF"),
+        .init(id: "action_qr", title: "Scan Fast", subtitle: "Speed Lines", style: .speedLines, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF10B981", textHex: "#FFFFFFFF")
     ]
 }
 

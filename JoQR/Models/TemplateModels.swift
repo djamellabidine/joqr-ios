@@ -93,7 +93,7 @@ enum TemplateCatalog {
                     foregroundHex: "#FF0F172A",
                     backgroundHex: "#FFFFFFFF",
                     gradientType: .none,
-                    frameStyle: .cornerBrackets,
+                    frameStyle: .bottomBubble,
                     frameText: "SCAN ME",
                     framePrimaryHex: "#FF0F172A",
                     frameAccentHex: "#FF64748B",

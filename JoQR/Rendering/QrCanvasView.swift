@@ -309,237 +309,388 @@ struct QrCanvasView: View {
         }
     }
 
-    // MARK: - Frames & CTA Badges
+    // MARK: - Frames & CTA Badges (17 illustrated styles)
 
     @ViewBuilder
     private func framedContent(frame: FrameStyle) -> some View {
         let primary = Color(argbHex: style.framePrimaryHex)
         let accent = Color(argbHex: style.frameAccentHex)
         let textCol = Color(argbHex: style.frameTextHex)
+        let bgCol = Color(argbHex: style.backgroundHex)
         let cta = style.frameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "SCAN ME" : style.frameText
         let qrScale = CGFloat(min(max(style.frameQrScale, 0.55), 1.0))
 
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let pad = w * 0.06
-            let maxQrSide = min(w - pad * 2.4, h * 0.72) * qrScale
+            let strokeW = max(2, w * 0.016)
+            let qrSide = min(w * 0.72, h * 0.62) * qrScale
 
             ZStack {
                 switch frame {
                 case .none:
                     EmptyView()
+
                 case .simple:
-                    RoundedRectangle(cornerRadius: w * 0.07)
-                        .fill(Color(argbHex: style.backgroundHex))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: w * 0.07)
-                                .stroke(primary, lineWidth: max(2, w * 0.012))
-                        )
-                    VStack(spacing: w * 0.03) {
-                        Spacer(minLength: pad)
-                        qrMatrixCanvas
-                            .frame(width: maxQrSide, height: maxQrSide)
+                    VStack(spacing: 0) {
+                        ZStack {
+                            bgCol
+                            qrMatrixCanvas.frame(width: qrSide, height: qrSide)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         Text(cta)
-                            .font(.system(size: max(10, w * 0.058), weight: .heavy, design: .rounded))
-                            .tracking(1.2)
+                            .font(.system(size: max(10, w * 0.068), weight: .heavy, design: .rounded))
+                            .tracking(1.0)
                             .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
+                            .lineLimit(1).minimumScaleFactor(0.45)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, w * 0.04)
+                            .padding(.vertical, h * 0.045)
                             .background(primary)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: w * 0.07))
+                    .clipShape(RoundedRectangle(cornerRadius: w * 0.05))
+                    .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW))
+                    .padding(w * 0.05)
+
+                case .topBubble:
+                    VStack(spacing: h * 0.025) {
+                        VStack(spacing: 0) {
+                            Text(cta)
+                                .font(.system(size: max(9, w * 0.06), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .padding(.horizontal, w * 0.11)
+                                .padding(.vertical, h * 0.028)
+                                .background(RoundedRectangle(cornerRadius: w * 0.04).fill(primary))
+                            TriangleDown().fill(primary).frame(width: w * 0.09, height: h * 0.032)
+                        }
+                        RoundedRectangle(cornerRadius: w * 0.05)
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide, height: qrSide))
+                            .frame(width: qrSide + w * 0.12, height: qrSide + w * 0.12)
+                    }
+
+                case .bottomBubble:
+                    VStack(spacing: h * 0.025) {
+                        RoundedRectangle(cornerRadius: w * 0.05)
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide, height: qrSide))
+                            .frame(width: qrSide + w * 0.12, height: qrSide + w * 0.12)
+                        VStack(spacing: 0) {
+                            TriangleUp().fill(primary).frame(width: w * 0.09, height: h * 0.032)
+                            Text(cta)
+                                .font(.system(size: max(9, w * 0.06), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .padding(.horizontal, w * 0.11)
+                                .padding(.vertical, h * 0.028)
+                                .background(RoundedRectangle(cornerRadius: w * 0.04).fill(primary))
+                        }
+                    }
 
                 case .pillBadge:
-                    RoundedRectangle(cornerRadius: w * 0.08)
-                        .fill(Color(argbHex: style.backgroundHex))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: w * 0.08)
-                                .stroke(primary.opacity(0.28), lineWidth: max(1.5, w * 0.008))
-                        )
-                        .shadow(color: primary.opacity(0.16), radius: w * 0.04, y: w * 0.02)
-                    VStack(spacing: w * 0.04) {
-                        Spacer(minLength: pad)
-                        qrMatrixCanvas
-                            .frame(width: maxQrSide, height: maxQrSide)
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.052), weight: .bold, design: .rounded))
-                            .tracking(1.1)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .padding(.horizontal, w * 0.10)
-                            .padding(.vertical, w * 0.032)
-                            .background(Capsule().fill(primary))
-                        Spacer(minLength: w * 0.04)
+                    VStack(spacing: h * 0.035) {
+                        RoundedRectangle(cornerRadius: w * 0.05)
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide, height: qrSide))
+                            .frame(width: qrSide + w * 0.12, height: qrSide + w * 0.12)
+                        HStack(spacing: w * 0.028) {
+                            Circle()
+                                .fill(Color.white)
+                                .frame(width: h * 0.062, height: h * 0.062)
+                                .overlay(Image(systemName: "qrcode").font(.system(size: h * 0.034, weight: .bold)).foregroundStyle(primary))
+                            Text(cta)
+                                .font(.system(size: max(9, w * 0.058), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                        }
+                        .padding(.leading, w * 0.022)
+                        .padding(.trailing, w * 0.075)
+                        .padding(.vertical, h * 0.018)
+                        .background(Capsule().fill(primary))
                     }
 
-                case .cornerBrackets:
-                    RoundedRectangle(cornerRadius: w * 0.08)
-                        .fill(Color(argbHex: style.backgroundHex))
-                        .shadow(color: .black.opacity(0.08), radius: w * 0.04, y: w * 0.015)
-                    VStack(spacing: w * 0.04) {
-                        Spacer(minLength: pad)
-                        ZStack {
+                case .envelope:
+                    ZStack(alignment: .bottom) {
+                        RoundedRectangle(cornerRadius: w * 0.04)
+                            .fill(bgCol)
+                            .frame(width: qrSide + w * 0.10, height: qrSide + w * 0.14)
+                            .overlay(qrMatrixCanvas.frame(width: qrSide * 0.94, height: qrSide * 0.94), alignment: .top)
+                            .padding(.top, h * 0.06)
+                            .padding(.bottom, h * 0.12)
+                        EnvelopeFrontShape()
+                            .fill(primary)
+                            .frame(width: w * 0.84, height: h * 0.42)
+                            .overlay(
+                                Text(cta)
+                                    .font(.system(size: max(9, w * 0.064), weight: .heavy, design: .rounded))
+                                    .tracking(1.0)
+                                    .foregroundStyle(textCol)
+                                    .lineLimit(1).minimumScaleFactor(0.45)
+                                    .padding(.bottom, h * 0.045),
+                                alignment: .bottom
+                            )
+                    }
+                    .padding(.bottom, h * 0.04)
+
+                case .scriptText:
+                    VStack(spacing: h * 0.02) {
+                        qrMatrixCanvas
+                            .frame(width: qrSide + w * 0.08, height: qrSide + w * 0.08)
+                            .padding(w * 0.03)
+                            .background(RoundedRectangle(cornerRadius: w * 0.04).fill(bgCol))
+                        VStack(spacing: 2) {
+                            Text(cta)
+                                .font(.system(size: max(13, w * 0.105), weight: .bold, design: .serif))
+                                .italic()
+                                .foregroundStyle(primary)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                            ScriptUnderline()
+                                .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.014), lineCap: .round))
+                                .frame(width: w * 0.56, height: h * 0.028)
+                        }
+                    }
+
+                case .curvedArrow:
+                    VStack(spacing: h * 0.02) {
+                        HStack(alignment: .bottom, spacing: w * 0.015) {
+                            CurvedUpArrow()
+                                .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.015), lineCap: .round, lineJoin: .round))
+                                .frame(width: w * 0.14, height: qrSide * 0.72)
+                                .padding(.bottom, -h * 0.04)
                             qrMatrixCanvas
-                                .frame(width: maxQrSide, height: maxQrSide)
-                            CornerBracketShape()
-                                .stroke(
-                                    LinearGradient(colors: [primary, accent], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                    style: StrokeStyle(lineWidth: max(3, w * 0.018), lineCap: .round, lineJoin: .round)
-                                )
-                                .frame(width: maxQrSide + w * 0.05, height: maxQrSide + w * 0.05)
+                                .frame(width: qrSide + w * 0.04, height: qrSide + w * 0.04)
+                                .padding(w * 0.025)
+                                .background(RoundedRectangle(cornerRadius: w * 0.04).fill(bgCol))
                         }
                         Text(cta)
-                            .font(.system(size: max(10, w * 0.052), weight: .heavy, design: .rounded))
-                            .tracking(1.4)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .padding(.horizontal, w * 0.09)
-                            .padding(.vertical, w * 0.028)
-                            .background(Capsule().fill(accent.opacity(0.22)))
-                        Spacer(minLength: w * 0.04)
+                            .font(.system(size: max(12, w * 0.095), weight: .bold, design: .serif))
+                            .italic()
+                            .foregroundStyle(primary)
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                            .padding(.leading, w * 0.08)
                     }
 
-                case .minimalCard:
-                    RoundedRectangle(cornerRadius: w * 0.09)
-                        .fill(primary)
-                        .shadow(color: primary.opacity(0.22), radius: w * 0.05, y: w * 0.02)
-                    VStack(spacing: w * 0.035) {
-                        RoundedRectangle(cornerRadius: w * 0.06)
-                            .fill(Color(argbHex: style.backgroundHex))
-                            .overlay(
-                                qrMatrixCanvas
-                                    .frame(width: maxQrSide * 0.94, height: maxQrSide * 0.94)
-                            )
-                            .padding(w * 0.05)
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.058), weight: .bold, design: .rounded))
-                            .tracking(1.2)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .padding(.bottom, w * 0.05)
-                    }
-
-                case .gradientBorder:
-                    RoundedRectangle(cornerRadius: w * 0.085)
-                        .fill(LinearGradient(colors: [primary, accent], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    VStack(spacing: w * 0.03) {
-                        RoundedRectangle(cornerRadius: w * 0.06)
-                            .fill(Color(argbHex: style.backgroundHex))
-                            .overlay(
-                                qrMatrixCanvas
-                                    .frame(width: maxQrSide * 0.94, height: maxQrSide * 0.94)
-                            )
-                            .padding(.horizontal, w * 0.045)
-                            .padding(.top, w * 0.045)
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.054), weight: .heavy, design: .rounded))
-                            .tracking(1.2)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .padding(.bottom, w * 0.045)
-                    }
-
-                case .speechBubble:
-                    VStack(spacing: w * 0.025) {
-                        RoundedRectangle(cornerRadius: w * 0.08)
-                            .fill(Color(argbHex: style.backgroundHex))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: w * 0.08)
-                                    .stroke(primary, lineWidth: max(2.5, w * 0.015))
-                            )
-                            .overlay(
-                                qrMatrixCanvas
-                                    .frame(width: maxQrSide * 0.95, height: maxQrSide * 0.95)
-                            )
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.052), weight: .heavy, design: .rounded))
-                            .tracking(1.2)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .padding(.horizontal, w * 0.11)
-                            .padding(.vertical, w * 0.032)
-                            .background(Capsule().fill(primary))
-                    }
-                    .padding(w * 0.02)
-
-                case .ribbonTag:
-                    RoundedRectangle(cornerRadius: w * 0.08)
-                        .fill(Color(argbHex: style.backgroundHex))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: w * 0.08)
-                                .stroke(primary.opacity(0.35), lineWidth: max(2, w * 0.01))
-                        )
-                    VStack(spacing: w * 0.03) {
-                        Spacer(minLength: pad)
-                        qrMatrixCanvas
-                            .frame(width: maxQrSide, height: maxQrSide)
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.054), weight: .heavy, design: .rounded))
-                            .tracking(1.3)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, w * 0.032)
-                            .background(
-                                LinearGradient(colors: [primary, accent], startPoint: .leading, endPoint: .trailing)
-                            )
-                            .padding(.horizontal, w * 0.03)
-                        Spacer(minLength: w * 0.04)
-                    }
-
-                case .doubleBorder:
-                    RoundedRectangle(cornerRadius: w * 0.08)
-                        .fill(primary)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: w * 0.065)
-                                .stroke(accent, lineWidth: max(1.5, w * 0.008))
-                                .padding(w * 0.025)
-                        )
-                    VStack(spacing: w * 0.035) {
-                        Spacer(minLength: pad * 1.1)
-                        RoundedRectangle(cornerRadius: w * 0.04)
-                            .fill(Color(argbHex: style.backgroundHex))
-                            .frame(width: maxQrSide, height: maxQrSide)
-                            .overlay(qrMatrixCanvas.frame(width: maxQrSide * 0.96, height: maxQrSide * 0.96))
-                        Text(cta)
-                            .font(.system(size: max(10, w * 0.054), weight: .bold, design: .serif))
-                            .tracking(2.0)
-                            .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        Spacer(minLength: w * 0.045)
-                    }
-
-                case .neonGlow:
-                    RoundedRectangle(cornerRadius: w * 0.08)
-                        .fill(primary)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: w * 0.08)
-                                .stroke(accent, lineWidth: max(2.5, w * 0.015))
-                        )
-                        .shadow(color: accent.opacity(0.55), radius: w * 0.05)
-                    VStack(spacing: w * 0.035) {
-                        Spacer(minLength: pad)
+                case .plainBottom:
+                    VStack(spacing: h * 0.035) {
                         RoundedRectangle(cornerRadius: w * 0.05)
-                            .fill(Color(argbHex: style.backgroundHex))
-                            .frame(width: maxQrSide, height: maxQrSide)
-                            .overlay(qrMatrixCanvas.frame(width: maxQrSide * 0.96, height: maxQrSide * 0.96))
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide, height: qrSide))
+                            .frame(width: qrSide + w * 0.12, height: qrSide + w * 0.12)
                         Text(cta)
-                            .font(.system(size: max(10, w * 0.054), weight: .heavy, design: .rounded))
-                            .tracking(1.6)
+                            .font(.system(size: max(11, w * 0.082), weight: .heavy, design: .rounded))
+                            .tracking(1.1)
+                            .foregroundStyle(primary)
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                    }
+
+                case .shoppingBag:
+                    VStack(spacing: -h * 0.01) {
+                        BagHandleShape()
+                            .stroke(primary, style: StrokeStyle(lineWidth: max(3, w * 0.032), lineCap: .round))
+                            .frame(width: w * 0.34, height: h * 0.14)
+                        VStack(spacing: 0) {
+                            ZStack {
+                                bgCol
+                                qrMatrixCanvas.frame(width: qrSide, height: qrSide)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Text(cta)
+                                .font(.system(size: max(10, w * 0.068), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, h * 0.045)
+                                .background(primary)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.05))
+                        .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW * 1.4))
+                        .frame(width: w * 0.80, height: h * 0.72)
+                    }
+
+                case .speedLines:
+                    ZStack {
+                        SpeedLinesShape()
+                            .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.014), lineCap: .round))
+                            .frame(width: w * 0.94, height: h * 0.84)
+                        VStack(spacing: 0) {
+                            ZStack {
+                                bgCol
+                                qrMatrixCanvas.frame(width: qrSide * 0.92, height: qrSide * 0.92)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Text(cta)
+                                .font(.system(size: max(10, w * 0.064), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, h * 0.042)
+                                .background(primary)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.05))
+                        .overlay(RoundedRectangle(cornerRadius: w * 0.05).stroke(primary, lineWidth: strokeW * 1.3))
+                        .frame(width: w * 0.72, height: h * 0.74)
+                    }
+
+                case .takeawayBag:
+                    HStack(alignment: .bottom, spacing: w * 0.025) {
+                        // Coffee cup silhouette on left
+                        VStack(spacing: 2) {
+                            RoundedRectangle(cornerRadius: 2).fill(primary).frame(width: w * 0.14, height: h * 0.03)
+                            RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: max(1.8, strokeW * 0.8)).frame(width: w * 0.18, height: h * 0.035)
+                            TakeawayCupShape()
+                                .stroke(primary, lineWidth: max(2, strokeW))
+                                .frame(width: w * 0.15, height: h * 0.36)
+                        }
+                        .padding(.bottom, h * 0.05)
+
+                        // Crinkled paper bag with QR on right
+                        VStack(spacing: 0) {
+                            BagTopZigzag()
+                                .fill(primary)
+                                .frame(width: w * 0.66, height: h * 0.065)
+                            ZStack {
+                                bgCol
+                                qrMatrixCanvas.frame(width: qrSide * 0.88, height: qrSide * 0.88)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Text(cta)
+                                .font(.system(size: max(9, w * 0.06), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, h * 0.04)
+                                .background(primary)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.04))
+                        .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(primary, lineWidth: strokeW * 1.2))
+                        .frame(width: w * 0.66, height: h * 0.76)
+                    }
+
+                case .giftBox:
+                    VStack(spacing: -h * 0.01) {
+                        GiftBowShape()
+                            .fill(primary)
+                            .frame(width: w * 0.48, height: h * 0.13)
+                        Text(cta)
+                            .font(.system(size: max(9, w * 0.062), weight: .heavy, design: .rounded))
                             .foregroundStyle(textCol)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        Spacer(minLength: w * 0.04)
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                            .frame(width: w * 0.82)
+                            .padding(.vertical, h * 0.036)
+                            .background(RoundedRectangle(cornerRadius: w * 0.03).fill(primary))
+                        RoundedRectangle(cornerRadius: w * 0.04)
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(primary, lineWidth: strokeW))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide * 0.94, height: qrSide * 0.94))
+                            .frame(width: w * 0.72, height: h * 0.58)
+                    }
+
+                case .coffeeCup:
+                    VStack(spacing: h * 0.015) {
+                        SteamWavesShape()
+                            .stroke(primary, style: StrokeStyle(lineWidth: max(2.2, w * 0.02), lineCap: .round))
+                            .frame(width: w * 0.34, height: h * 0.11)
+                        HStack(spacing: -w * 0.015) {
+                            RoundedRectangle(cornerRadius: w * 0.06)
+                                .fill(bgCol)
+                                .overlay(RoundedRectangle(cornerRadius: w * 0.06).stroke(primary, lineWidth: strokeW * 1.4))
+                                .overlay(qrMatrixCanvas.frame(width: qrSide * 0.88, height: qrSide * 0.88))
+                                .frame(width: w * 0.66, height: h * 0.56)
+                            CupHandleShape()
+                                .stroke(primary, style: StrokeStyle(lineWidth: max(3, w * 0.03), lineCap: .round))
+                                .frame(width: w * 0.14, height: h * 0.28)
+                        }
+                        .padding(.leading, w * 0.10)
+                        Capsule().fill(primary).frame(width: w * 0.68, height: max(4, h * 0.025))
+                        Text(cta)
+                            .font(.system(size: max(10, w * 0.072), weight: .heavy, design: .rounded))
+                            .foregroundStyle(primary)
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                    }
+
+                case .deliveryScooter:
+                    VStack(spacing: -h * 0.04) {
+                        HStack(alignment: .bottom, spacing: w * 0.015) {
+                            // Delivery cargo box carrying the QR
+                            VStack(spacing: 0) {
+                                ZStack {
+                                    bgCol
+                                    qrMatrixCanvas.frame(width: qrSide * 0.78, height: qrSide * 0.78)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                Text(cta)
+                                    .font(.system(size: max(8, w * 0.05), weight: .heavy, design: .rounded))
+                                    .foregroundStyle(textCol)
+                                    .lineLimit(1).minimumScaleFactor(0.45)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, h * 0.026)
+                                    .background(primary)
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: w * 0.03))
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.03).stroke(primary, lineWidth: strokeW))
+                            .frame(width: w * 0.58, height: h * 0.52)
+
+                            // Scooter handlebar & front body
+                            Image(systemName: "scooter")
+                                .resizable()
+                                .scaledToFit()
+                                .foregroundStyle(primary)
+                                .frame(width: w * 0.34, height: h * 0.42)
+                        }
+                        // Base wheels accent
+                        HStack(spacing: w * 0.44) {
+                            Circle().fill(primary).frame(width: w * 0.14, height: w * 0.14)
+                            Circle().fill(primary).frame(width: w * 0.14, height: w * 0.14)
+                        }
+                        .padding(.top, h * 0.01)
+                    }
+
+                case .chefHat:
+                    VStack(spacing: -h * 0.015) {
+                        ChefHatShape()
+                            .stroke(primary, style: StrokeStyle(lineWidth: max(2.2, strokeW * 1.1), lineCap: .round, lineJoin: .round))
+                            .background(ChefHatShape().fill(bgCol))
+                            .frame(width: w * 0.66, height: h * 0.24)
+                        VStack(spacing: 0) {
+                            ZStack {
+                                bgCol
+                                qrMatrixCanvas.frame(width: qrSide * 0.90, height: qrSide * 0.90)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Text(cta)
+                                .font(.system(size: max(9, w * 0.062), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, h * 0.038)
+                                .background(primary)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.04))
+                        .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(primary, lineWidth: strokeW * 1.2))
+                        .frame(width: w * 0.72, height: h * 0.62)
+                    }
+
+                case .notchBar:
+                    VStack(spacing: h * 0.015) {
+                        qrMatrixCanvas
+                            .frame(width: qrSide + w * 0.06, height: qrSide + w * 0.06)
+                            .padding(w * 0.03)
+                            .background(RoundedRectangle(cornerRadius: w * 0.04).fill(bgCol))
+                        VStack(spacing: 0) {
+                            TriangleUp().fill(primary).frame(width: w * 0.10, height: h * 0.032)
+                            Text(cta)
+                                .font(.system(size: max(10, w * 0.068), weight: .heavy, design: .rounded))
+                                .tracking(1.0)
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(width: w * 0.78)
+                                .padding(.vertical, h * 0.042)
+                                .background(RoundedRectangle(cornerRadius: w * 0.025).fill(primary))
+                        }
                     }
                 }
             }
@@ -548,26 +699,187 @@ struct QrCanvasView: View {
     }
 }
 
-private struct CornerBracketShape: Shape {
+private struct TriangleUp: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
-        let len = min(rect.width, rect.height) * 0.20
-        // Top-left
-        p.move(to: CGPoint(x: rect.minX, y: rect.minY + len))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.minX + len, y: rect.minY))
-        // Top-right
-        p.move(to: CGPoint(x: rect.maxX - len, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + len))
-        // Bottom-right
-        p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - len))
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.maxX - len, y: rect.maxY))
-        // Bottom-left
-        p.move(to: CGPoint(x: rect.minX + len, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - len))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct TriangleDown: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct EnvelopeFrontShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.height * 0.42))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct BagHandleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + rect.width * 0.12, y: rect.maxY))
+        p.addCurve(to: CGPoint(x: rect.maxX - rect.width * 0.12, y: rect.maxY),
+                   control1: CGPoint(x: rect.minX, y: rect.minY - rect.height * 0.2),
+                   control2: CGPoint(x: rect.maxX, y: rect.minY - rect.height * 0.2))
+        return p
+    }
+}
+
+private struct BagTopZigzag: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let teeth = 7
+        let tw = rect.width / CGFloat(teeth)
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.height * 0.35))
+        for i in 0..<teeth {
+            let x = rect.minX + CGFloat(i) * tw
+            p.addLine(to: CGPoint(x: x + tw * 0.5, y: rect.minY))
+            p.addLine(to: CGPoint(x: x + tw, y: rect.height * 0.35))
+        }
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct TakeawayCupShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.16, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + rect.width * 0.16, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct GiftBowShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let cx = rect.midX
+        let by = rect.maxY
+        p.move(to: CGPoint(x: cx, y: by))
+        p.addCurve(to: CGPoint(x: rect.minX + rect.width * 0.1, y: rect.minY + rect.height * 0.2),
+                   control1: CGPoint(x: cx - rect.width * 0.15, y: rect.minY),
+                   control2: CGPoint(x: rect.minX, y: rect.minY))
+        p.addCurve(to: CGPoint(x: cx, y: by),
+                   control1: CGPoint(x: rect.minX + rect.width * 0.2, y: by),
+                   control2: CGPoint(x: cx - rect.width * 0.1, y: by))
+        p.move(to: CGPoint(x: cx, y: by))
+        p.addCurve(to: CGPoint(x: rect.maxX - rect.width * 0.1, y: rect.minY + rect.height * 0.2),
+                   control1: CGPoint(x: cx + rect.width * 0.15, y: rect.minY),
+                   control2: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addCurve(to: CGPoint(x: cx, y: by),
+                   control1: CGPoint(x: rect.maxX - rect.width * 0.2, y: by),
+                   control2: CGPoint(x: cx + rect.width * 0.1, y: by))
+        return p
+    }
+}
+
+private struct SteamWavesShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        for idx in 0..<3 {
+            let x = rect.minX + rect.width * (0.18 + CGFloat(idx) * 0.32)
+            p.move(to: CGPoint(x: x, y: rect.maxY))
+            p.addCurve(to: CGPoint(x: x, y: rect.minY),
+                       control1: CGPoint(x: x - rect.width * 0.12, y: rect.height * 0.6),
+                       control2: CGPoint(x: x + rect.width * 0.12, y: rect.height * 0.3))
+        }
+        return p
+    }
+}
+
+private struct CupHandleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.1))
+        p.addCurve(to: CGPoint(x: rect.minX, y: rect.maxY - rect.height * 0.1),
+                   control1: CGPoint(x: rect.maxX, y: rect.minY),
+                   control2: CGPoint(x: rect.maxX, y: rect.maxY))
+        return p
+    }
+}
+
+private struct ChefHatShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + rect.width * 0.16, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + rect.width * 0.16, y: rect.height * 0.65))
+        p.addCurve(to: CGPoint(x: rect.minX + rect.width * 0.25, y: rect.height * 0.25),
+                   control1: CGPoint(x: rect.minX - rect.width * 0.05, y: rect.height * 0.50),
+                   control2: CGPoint(x: rect.minX + rect.width * 0.05, y: rect.height * 0.22))
+        p.addCurve(to: CGPoint(x: rect.maxX - rect.width * 0.25, y: rect.height * 0.25),
+                   control1: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.minY - rect.height * 0.1),
+                   control2: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.minY - rect.height * 0.1))
+        p.addCurve(to: CGPoint(x: rect.maxX - rect.width * 0.16, y: rect.height * 0.65),
+                   control1: CGPoint(x: rect.maxX - rect.width * 0.05, y: rect.height * 0.22),
+                   control2: CGPoint(x: rect.maxX + rect.width * 0.05, y: rect.height * 0.50))
+        p.addLine(to: CGPoint(x: rect.maxX - rect.width * 0.16, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct SpeedLinesShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        // Diagonal action lines around frame
+        let segments: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+            (0.06, 0.22, 0.12, 0.14), (0.03, 0.42, 0.10, 0.34), (0.05, 0.66, 0.12, 0.58),
+            (0.88, 0.20, 0.95, 0.12), (0.90, 0.45, 0.97, 0.37), (0.87, 0.72, 0.94, 0.64),
+            (0.22, 0.05, 0.30, 0.02), (0.68, 0.05, 0.76, 0.02),
+            (0.18, 0.96, 0.28, 0.92), (0.72, 0.96, 0.82, 0.92)
+        ]
+        for (x1, y1, x2, y2) in segments {
+            p.move(to: CGPoint(x: rect.minX + rect.width * x1, y: rect.minY + rect.height * y1))
+            p.addLine(to: CGPoint(x: rect.minX + rect.width * x2, y: rect.minY + rect.height * y2))
+        }
+        return p
+    }
+}
+
+private struct ScriptUnderline: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.4),
+                       control: CGPoint(x: rect.midX, y: rect.minY))
+        return p
+    }
+}
+
+private struct CurvedUpArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.maxX * 0.8, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY),
+                       control: CGPoint(x: rect.minX - rect.width * 0.1, y: rect.midY))
+        p.move(to: CGPoint(x: rect.midX - rect.width * 0.35, y: rect.minY + rect.height * 0.14))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX + rect.width * 0.32, y: rect.minY + rect.height * 0.15))
         return p
     }
 }
@@ -759,21 +1071,86 @@ struct FrameStyleIcon: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 5)
-                .fill(Color(.systemBackground))
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(style == .none ? Color.secondary.opacity(0.4) : primary, lineWidth: 1.5))
-            if style == .none {
-                Image(systemName: "qrcode").font(.system(size: 13))
-            } else if style == .cornerBrackets {
-                CornerBracketShape().stroke(accent, lineWidth: 1.6).padding(4)
-                Image(systemName: "qrcode").font(.system(size: 9))
-            } else {
+            switch style {
+            case .none:
+                Image(systemName: "nosign")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            case .simple:
+                VStack(spacing: 0) {
+                    Image(systemName: "qrcode").font(.system(size: 12)).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Rectangle().fill(primary).frame(height: 6)
+                }
+                .background(Color(.systemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(primary, lineWidth: 1.4))
+            case .topBubble:
+                VStack(spacing: 1.5) {
+                    Capsule().fill(primary).frame(width: 20, height: 5)
+                    RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: 1.3)
+                        .overlay(Image(systemName: "qrcode").font(.system(size: 10)))
+                }
+            case .bottomBubble:
+                VStack(spacing: 1.5) {
+                    RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: 1.3)
+                        .overlay(Image(systemName: "qrcode").font(.system(size: 10)))
+                    Capsule().fill(primary).frame(width: 20, height: 5)
+                }
+            case .pillBadge:
                 VStack(spacing: 2) {
-                    Image(systemName: "qrcode").font(.system(size: 10))
-                    Capsule().fill(style == .gradientBorder ? accent : primary).frame(width: 16, height: 4)
+                    RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: 1.3)
+                        .overlay(Image(systemName: "qrcode").font(.system(size: 10)))
+                    Capsule().fill(primary).frame(width: 22, height: 6)
+                        .overlay(Circle().fill(.white).frame(width: 4, height: 4).padding(.leading, 2), alignment: .leading)
+                }
+            case .envelope:
+                Image(systemName: "envelope.open.fill")
+                    .font(.system(size: 19)).foregroundStyle(primary)
+            case .scriptText:
+                VStack(spacing: 1) {
+                    Image(systemName: "qrcode").font(.system(size: 13))
+                    Text("Scan").font(.system(size: 7, weight: .bold, design: .serif)).italic().foregroundStyle(primary)
+                }
+            case .curvedArrow:
+                HStack(spacing: 1) {
+                    Image(systemName: "arrow.turn.right.up").font(.system(size: 8, weight: .bold)).foregroundStyle(primary)
+                    Image(systemName: "qrcode").font(.system(size: 12))
+                }
+            case .plainBottom:
+                VStack(spacing: 1) {
+                    RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: 1.2)
+                        .overlay(Image(systemName: "qrcode").font(.system(size: 10)))
+                    Text("SCAN").font(.system(size: 5, weight: .heavy)).foregroundStyle(primary)
+                }
+            case .shoppingBag:
+                Image(systemName: "bag.fill").font(.system(size: 20)).foregroundStyle(primary)
+            case .speedLines:
+                ZStack {
+                    Image(systemName: "sparkles").font(.system(size: 22)).foregroundStyle(primary.opacity(0.45))
+                    Image(systemName: "qrcode").font(.system(size: 11)).foregroundStyle(primary)
+                }
+            case .takeawayBag:
+                Image(systemName: "takeoutbag.and.cup.and.straw.fill").font(.system(size: 19)).foregroundStyle(primary)
+            case .giftBox:
+                Image(systemName: "gift.fill").font(.system(size: 20)).foregroundStyle(primary)
+            case .coffeeCup:
+                Image(systemName: "cup.and.saucer.fill").font(.system(size: 19)).foregroundStyle(primary)
+            case .deliveryScooter:
+                Image(systemName: "scooter").font(.system(size: 19)).foregroundStyle(primary)
+            case .chefHat:
+                VStack(spacing: 0) {
+                    ChefHatShape().fill(primary).frame(width: 18, height: 8)
+                    RoundedRectangle(cornerRadius: 2).stroke(primary, lineWidth: 1.2)
+                        .overlay(Image(systemName: "qrcode").font(.system(size: 9)))
+                }
+            case .notchBar:
+                VStack(spacing: 0) {
+                    Image(systemName: "qrcode").font(.system(size: 12))
+                    TriangleUp().fill(primary).frame(width: 5, height: 3)
+                    Rectangle().fill(primary).frame(width: 22, height: 5)
                 }
             }
         }
-        .frame(width: 26, height: 30)
+        .frame(width: 28, height: 30)
     }
 }
