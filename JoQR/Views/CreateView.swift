@@ -357,10 +357,10 @@ struct CreateView: View {
                         logoImage: store.activeLogoImage,
                         showFrame: true
                     )
-                    .frame(height: previewHeight)
+                    .frame(height: previewHeight * CGFloat(min(max(store.style.qrPreviewScale, 0.50), 1.0)))
                     .padding(.vertical, 10)
                     .padding(.horizontal, 24)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, minHeight: previewHeight)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("QR code preview. Tap to expand.")

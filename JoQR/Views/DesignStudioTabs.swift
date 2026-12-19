@@ -72,6 +72,16 @@ struct ShapeTabView: View {
             SectionCard(title: "Quiet zone & error correction", description: "Higher error correction keeps your QR readable even with a center logo.") {
                 VStack(spacing: 12) {
                     HStack {
+                        Text("QR code size")
+                            .font(.subheadline)
+                        Spacer()
+                        Text("\(Int((store.style.qrPreviewScale * 100).rounded()))%")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    Slider(value: $store.style.qrPreviewScale, in: 0.50...1.0, step: 0.02)
+
+                    HStack {
                         Text("Margin (quiet zone)")
                             .font(.subheadline)
                         Spacer()
