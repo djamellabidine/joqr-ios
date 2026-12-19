@@ -433,7 +433,7 @@ struct QrStyle: Codable, Equatable {
 
     var frameStyle: FrameStyle = .none
     var frameText: String = "SCAN ME"
-    var framePrimaryHex: String = "#FF0EA5E9"
+    var framePrimaryHex: String = "#FF000000"
     var frameAccentHex: String = "#FF10B981"
     var frameTextHex: String = "#FFFFFFFF"
     var frameQrScale: Double = 1.0
