@@ -56,6 +56,10 @@ struct QrTemplate: Identifiable, Codable, Equatable {
     let category: String
     let description: String
     let style: QrTemplateStylePatch
+
+    func apply(to base: QrStyle) -> QrStyle {
+        style.applied(to: base)
+    }
 }
 
 enum TemplateCatalog {

@@ -174,15 +174,13 @@ struct QrCanvasView: View {
             let left = matrix.isDataModule(col - 1, row)
             let down = matrix.isDataModule(col, row + 1)
             let up = matrix.isDataModule(col, row - 1)
-            path.addRoundedRect(
+            path.addPath(perCornerRoundedRect(
                 in: rect.insetBy(dx: -0.05, dy: -0.05),
-                cornerRadii: RectangleCornerRadii(
-                    topLeading: (up || left) ? 0 : r,
-                    bottomLeading: (down || left) ? 0 : r,
-                    bottomTrailing: (down || right) ? 0 : r,
-                    topTrailing: (up || right) ? 0 : r
-                )
-            )
+                topLeft: (up || left) ? 0 : r,
+                topRight: (up || right) ? 0 : r,
+                bottomRight: (down || right) ? 0 : r,
+                bottomLeft: (down || left) ? 0 : r
+            ))
         }
     }
 
@@ -222,13 +220,35 @@ struct QrCanvasView: View {
             return isInner ? Path(ellipseIn: rect) : Path(roundedRect: rect, cornerRadius: s * 0.34)
         case .leaf:
             let r = s * (isInner ? 0.44 : 0.40)
-            return Path(roundedRect: rect, cornerRadii: RectangleCornerRadii(
-                topLeading: r,
-                bottomLeading: 0,
-                bottomTrailing: r,
-                topTrailing: 0
-            ))
+            return perCornerRoundedRect(in: rect, topLeft: r, topRight: 0, bottomRight: r, bottomLeft: 0)
         }
+    }
+
+    /// iOS 16-compatible rounded rectangle with independent corner radii.
+    private func perCornerRoundedRect(
+        in rect: CGRect,
+        topLeft: CGFloat,
+        topRight: CGFloat,
+        bottomRight: CGFloat,
+        bottomLeft: CGFloat
+    ) -> Path {
+        let maxR = min(rect.width, rect.height) * 0.5
+        let tl = min(max(topLeft, 0), maxR)
+        let tr = min(max(topRight, 0), maxR)
+        let br = min(max(bottomRight, 0), maxR)
+        let bl = min(max(bottomLeft, 0), maxR)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + tl, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - tr, y: rect.minY))
+        if tr > 0 { p.addArc(center: CGPoint(x: rect.maxX - tr, y: rect.minY + tr), radius: tr, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false) }
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - br))
+        if br > 0 { p.addArc(center: CGPoint(x: rect.maxX - br, y: rect.maxY - br), radius: br, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false) }
+        p.addLine(to: CGPoint(x: rect.minX + bl, y: rect.maxY))
+        if bl > 0 { p.addArc(center: CGPoint(x: rect.minX + bl, y: rect.maxY - bl), radius: bl, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false) }
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + tl))
+        if tl > 0 { p.addArc(center: CGPoint(x: rect.minX + tl, y: rect.minY + tl), radius: tl, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false) }
+        p.closeSubpath()
+        return p
     }
 
     private func logoShapePath(in rect: CGRect, shape: LogoCropShape) -> Path {
@@ -682,14 +702,28 @@ struct EyeStyleIcon: View {
                 ctx.fill(Path(ellipseIn: inner), with: .color(color))
             case .leaf:
                 let r = s * 0.40
-                let op = Path(roundedRect: outer, cornerRadii: RectangleCornerRadii(topLeading: r, bottomLeading: 0, bottomTrailing: r, topTrailing: 0))
+                let op = leafPath(in: outer, radius: r)
                 let ir = inner.width * 0.40
-                let ip = Path(roundedRect: inner, cornerRadii: RectangleCornerRadii(topLeading: ir, bottomLeading: 0, bottomTrailing: ir, topTrailing: 0))
+                let ip = leafPath(in: inner, radius: ir)
                 ctx.stroke(op, with: .color(color), lineWidth: lw)
                 ctx.fill(ip, with: .color(color))
             }
         }
         .frame(width: 28, height: 28)
+    }
+
+    private func leafPath(in rect: CGRect, radius: CGFloat) -> Path {
+        let r = min(radius, min(rect.width, rect.height) * 0.5)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + r, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        p.addArc(center: CGPoint(x: rect.maxX - r, y: rect.maxY - r), radius: r, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+        p.addArc(center: CGPoint(x: rect.minX + r, y: rect.minY + r), radius: r, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.closeSubpath()
+        return p
     }
 }
 
