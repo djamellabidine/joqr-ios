@@ -404,8 +404,8 @@ enum ExportFormat: String, CaseIterable, Identifiable {
 // MARK: - Style Structs
 
 struct QrStyle: Codable, Equatable {
-    var moduleShape: ModuleShape = .rounded
-    var eyeStyle: EyeStyle = .squircle
+    var moduleShape: ModuleShape = .square
+    var eyeStyle: EyeStyle = .square
     var foregroundHex: String = "#FF000000"
     var backgroundHex: String = "#FFFFFFFF"
     var transparentBackground: Bool = false
