@@ -7,6 +7,8 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State private var favoritesOnly = false
     @State private var confirmClear = false
+    @State private var shareURL: URL? = nil
+    @State private var showShareSheet = false
 
     private var filteredDesigns: [SavedDesign] {
         store.savedDesigns.filter { item in
@@ -71,6 +73,11 @@ struct LibraryView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
+            .sheet(isPresented: $showShareSheet) {
+                if let shareURL {
+                    ActivityShareSheet(items: [shareURL])
+                }
+            }
         }
     }
 
@@ -121,6 +128,21 @@ struct LibraryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    let matrix = QrMatrixGenerator.generate(payload: design.payload, errorCorrection: design.style.effectiveErrorCorrection)
+                    let logo = design.style.logoFileName.flatMap { store.loadLogoImage(named: $0) }
+                    if let url = QrExporter.exportTempFileURL(format: .png, matrix: matrix, style: design.style, logoImage: logo, resolution: store.defaultExportSize) {
+                        shareURL = url
+                        showShareSheet = true
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.caption2)
+                        .padding(6)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(.tertiarySystemGroupedBackground)))
                 }
                 .buttonStyle(.plain)
 

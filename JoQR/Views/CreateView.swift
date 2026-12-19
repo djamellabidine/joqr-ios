@@ -288,10 +288,14 @@ struct CreateView: View {
                 Text("None").tag("nopass")
             }
             .pickerStyle(.segmented)
+            Toggle("Hidden network", isOn: $store.fields.wifiHidden)
+                .font(.subheadline)
         case .vcard:
-            labeledField("Full Name", placeholder: "Djamel Labidine", text: $store.fields.vcardName)
+            labeledField("Full Name", placeholder: "Full name", text: $store.fields.vcardName)
+            labeledField("Organization", placeholder: "Company (optional)", text: $store.fields.vcardOrg)
             labeledField("Phone", placeholder: "+1234567890", text: $store.fields.vcardPhone, keyboard: .phonePad)
-            labeledField("Email", placeholder: "contact@joqr.app", text: $store.fields.vcardEmail, keyboard: .emailAddress)
+            labeledField("Email", placeholder: "name@example.com", text: $store.fields.vcardEmail, keyboard: .emailAddress)
+            labeledField("Website", placeholder: "https://example.com", text: $store.fields.vcardWebsite, keyboard: .URL)
         case .email:
             labeledField("Recipient Email", placeholder: "hello@example.com", text: $store.fields.emailTo, keyboard: .emailAddress)
             labeledField("Subject", placeholder: "Subject", text: $store.fields.emailSubject)
@@ -304,10 +308,13 @@ struct CreateView: View {
         case .geo:
             labeledField("Latitude", placeholder: "36.7538", text: $store.fields.geoLat, keyboard: .decimalPad)
             labeledField("Longitude", placeholder: "3.0588", text: $store.fields.geoLon, keyboard: .decimalPad)
+            labeledField("Place Label (optional)", placeholder: "Office / Café", text: $store.fields.geoLabel)
         case .event:
             labeledField("Event Title", placeholder: "Launch Event", text: $store.fields.eventTitle)
             labeledField("Start (UTC)", placeholder: "20261225T090000Z", text: $store.fields.eventStart)
             labeledField("End (UTC)", placeholder: "20261225T100000Z", text: $store.fields.eventEnd)
+            labeledField("Location (optional)", placeholder: "Conference Room", text: $store.fields.eventLocation)
+            labeledField("Description (optional)", placeholder: "Notes or agenda", text: $store.fields.eventDescription)
         }
     }
 

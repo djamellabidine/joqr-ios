@@ -141,9 +141,12 @@ struct QrContentFields: Codable, Equatable {
     var wifiSsid: String = ""
     var wifiPassword: String = ""
     var wifiEncryption: String = "WPA"
+    var wifiHidden: Bool = false
     var vcardName: String = ""
     var vcardPhone: String = ""
     var vcardEmail: String = ""
+    var vcardOrg: String = ""
+    var vcardWebsite: String = ""
     var emailTo: String = ""
     var emailSubject: String = ""
     var emailBody: String = ""
@@ -152,9 +155,12 @@ struct QrContentFields: Codable, Equatable {
     var smsMessage: String = ""
     var geoLat: String = ""
     var geoLon: String = ""
+    var geoLabel: String = ""
     var eventTitle: String = ""
     var eventStart: String = ""
     var eventEnd: String = ""
+    var eventLocation: String = ""
+    var eventDescription: String = ""
 
     func payload(for type: QrContentType) -> String {
         switch type {
@@ -164,9 +170,16 @@ struct QrContentFields: Codable, Equatable {
         case .text:
             return text.isEmpty ? "JoQR" : text
         case .wifi:
-            return "WIFI:T:\(wifiEncryption);S:\(wifiSsid);P:\(wifiPassword);;"
+            let hiddenFlag = wifiHidden ? "H:true;" : ""
+            return "WIFI:T:\(wifiEncryption);S:\(wifiSsid);P:\(wifiPassword);\(hiddenFlag);"
         case .vcard:
-            return "BEGIN:VCARD\nVERSION:3.0\nFN:\(vcardName)\nTEL:\(vcardPhone)\nEMAIL:\(vcardEmail)\nEND:VCARD"
+            var lines = ["BEGIN:VCARD", "VERSION:3.0", "FN:\(vcardName)"]
+            if !vcardOrg.isEmpty { lines.append("ORG:\(vcardOrg)") }
+            if !vcardPhone.isEmpty { lines.append("TEL:\(vcardPhone)") }
+            if !vcardEmail.isEmpty { lines.append("EMAIL:\(vcardEmail)") }
+            if !vcardWebsite.isEmpty { lines.append("URL:\(vcardWebsite)") }
+            lines.append("END:VCARD")
+            return lines.joined(separator: "\n")
         case .email:
             let subj = emailSubject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
             let body = emailBody.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
@@ -177,9 +190,19 @@ struct QrContentFields: Codable, Equatable {
         case .sms:
             return "smsto:\(smsNumber):\(smsMessage)"
         case .geo:
+            let query = geoLabel.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !query.isEmpty, let enc = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+                return "geo:\(geoLat),\(geoLon)?q=\(geoLat),\(geoLon)(\(enc))"
+            }
             return "geo:\(geoLat),\(geoLon)"
         case .event:
-            return "BEGIN:VEVENT\nSUMMARY:\(eventTitle)\nDTSTART:\(eventStart)\nDTEND:\(eventEnd)\nEND:VEVENT"
+            var lines = ["BEGIN:VEVENT", "SUMMARY:\(eventTitle)"]
+            if !eventStart.isEmpty { lines.append("DTSTART:\(eventStart)") }
+            if !eventEnd.isEmpty { lines.append("DTEND:\(eventEnd)") }
+            if !eventLocation.isEmpty { lines.append("LOCATION:\(eventLocation)") }
+            if !eventDescription.isEmpty { lines.append("DESCRIPTION:\(eventDescription)") }
+            lines.append("END:VEVENT")
+            return lines.joined(separator: "\n")
         }
     }
 

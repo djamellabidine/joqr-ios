@@ -491,6 +491,7 @@ struct ExportTabView: View {
     @State private var resolution: Int = 1024
     @State private var shareURL: URL? = nil
     @State private var showShareSheet = false
+    @State private var showBatchSheet = false
 
     private let resolutions = [512, 1024, 2048, 4096]
 
@@ -587,6 +588,17 @@ struct ExportTabView: View {
                     }
                     .buttonStyle(.plain)
                 }
+
+                Button {
+                    showBatchSheet = true
+                } label: {
+                    Label("Batch CSV Generator", systemImage: "tablecells.badge.ellipsis")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemGroupedBackground)))
+                }
+                .buttonStyle(.plain)
             }
         }
         .onAppear {
@@ -596,6 +608,9 @@ struct ExportTabView: View {
             if let shareURL {
                 ActivityShareSheet(items: [shareURL])
             }
+        }
+        .sheet(isPresented: $showBatchSheet) {
+            BatchCsvSheetView()
         }
     }
 }

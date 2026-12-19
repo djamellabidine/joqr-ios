@@ -10,6 +10,9 @@ struct JoQRApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(store)
+                .onOpenURL { url in
+                    store.createQrFromScan(url.absoluteString)
+                }
         }
     }
 }

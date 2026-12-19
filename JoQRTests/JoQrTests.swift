@@ -66,4 +66,47 @@ final class JoQRTests: XCTestCase {
         let patched = first.style.applied(to: QrStyle())
         XCTAssertFalse(patched.frameText.isEmpty)
     }
+
+    func testBatchCsvParserHandlesHeadersQuotesAndDuplicates() {
+        let csv = """
+        name,content
+        Site,"https://joqr.app"
+        Site,https://example.com
+        EmptyRow,
+        OnlyPayload
+        """
+        let result = BatchCsvParser.parse(csv)
+        XCTAssertEqual(result.entries.count, 3)
+        XCTAssertEqual(result.skippedRows, 1)
+        XCTAssertEqual(result.entries[0].name, "Site")
+        XCTAssertEqual(result.entries[1].name, "Site_2")
+        XCTAssertEqual(result.entries[2].payload, "OnlyPayload")
+    }
+
+    func testExtendedAndroidParityContentFields() {
+        var fields = QrContentFields()
+        fields.wifiSsid = "Office"
+        fields.wifiPassword = "pass"
+        fields.wifiHidden = true
+        XCTAssertTrue(fields.payload(for: .wifi).contains("H:true;"))
+
+        fields.vcardName = "Djamel"
+        fields.vcardOrg = "JoQR"
+        fields.vcardWebsite = "https://joqr.app"
+        let vcard = fields.payload(for: .vcard)
+        XCTAssertTrue(vcard.contains("ORG:JoQR"))
+        XCTAssertTrue(vcard.contains("URL:https://joqr.app"))
+
+        fields.geoLat = "36.7538"
+        fields.geoLon = "3.0588"
+        fields.geoLabel = "Algiers"
+        XCTAssertTrue(fields.payload(for: .geo).contains("Algiers"))
+
+        fields.eventTitle = "Launch"
+        fields.eventLocation = "HQ"
+        fields.eventDescription = "Demo"
+        let ev = fields.payload(for: .event)
+        XCTAssertTrue(ev.contains("LOCATION:HQ"))
+        XCTAssertTrue(ev.contains("DESCRIPTION:Demo"))
+    }
 }
