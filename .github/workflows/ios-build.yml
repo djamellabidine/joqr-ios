@@ -1,0 +1,76 @@
+name: Build JoQR iOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Render AppIcon PNG (1024x1024) from SVG
+        run: |
+          if [ -f "JoQR/Assets.xcassets/AppIcon.appiconset/AppIcon.svg" ]; then
+            brew install librsvg || true
+            if command -v rsvg-convert >/dev/null 2>&1; then
+              rsvg-convert -w 1024 -h 1024 \
+                JoQR/Assets.xcassets/AppIcon.appiconset/AppIcon.svg \
+                -o JoQR/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
+              cat > JoQR/Assets.xcassets/AppIcon.appiconset/Contents.json <<'EOF'
+          {
+            "images" : [
+              {
+                "filename" : "AppIcon-1024.png",
+                "idiom" : "universal",
+                "platform" : "ios",
+                "size" : "1024x1024"
+              }
+            ],
+            "info" : { "author" : "xcode", "version" : 1 }
+          }
+          EOF
+            fi
+          fi
+
+      - name: Build unsigned Release archive
+        run: |
+          xcodebuild \
+            -project JoQR.xcodeproj \
+            -scheme JoQR \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/JoQR.app Payload/
+          zip -r JoQR-iOS-unsigned.ipa Payload
+          ls -lh JoQR-iOS-unsigned.ipa
+
+      - name: Upload JoQR-iOS-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JoQR-iOS-unsigned-ipa
+          path: JoQR-iOS-unsigned.ipa
+          retention-days: 30

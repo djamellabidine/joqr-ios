@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright © 2026 Djamel Labidine. All rights reserved. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E3A33"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="none" stroke="url(#accent)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 190 380 L 190 190 L 380 190"/>
+    <path d="M 644 190 L 834 190 L 834 380"/>
+    <path d="M 834 644 L 834 834 L 644 834"/>
+    <path d="M 380 834 L 190 834 L 190 644"/>
+  </g>
+  <rect x="330" y="330" width="152" height="152" rx="38" fill="#FFFFFF"/>
+  <rect x="542" y="330" width="152" height="152" rx="38" fill="#FFFFFF"/>
+  <rect x="330" y="542" width="152" height="152" rx="38" fill="#FFFFFF"/>
+  <circle cx="618" cy="618" r="76" fill="url(#accent)"/>
+</svg>
