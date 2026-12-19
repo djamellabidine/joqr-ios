@@ -1,0 +1,5 @@
+-keepattributes *Annotation*
+-keep class com.joqr.app.data.local.** { *; }
+-keep class com.joqr.app.domain.model.** { *; }
+-dontwarn com.google.zxing.**
+-keep class com.google.zxing.** { *; }
