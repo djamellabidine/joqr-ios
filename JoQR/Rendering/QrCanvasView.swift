@@ -417,7 +417,11 @@ struct QrCanvasView: View {
                         RoundedRectangle(cornerRadius: w * 0.04)
                             .fill(bgCol)
                             .frame(width: qrSide + w * 0.10, height: qrSide + w * 0.14)
-                            .overlay(qrMatrixCanvas.frame(width: qrSide * 0.94, height: qrSide * 0.94), alignment: .top)
+                            .overlay(
+                                qrMatrixCanvas.frame(width: qrSide * 0.90, height: qrSide * 0.90)
+                                    .padding(.top, h * 0.03),
+                                alignment: .top
+                            )
                             .padding(.top, h * 0.06)
                             .padding(.bottom, h * 0.12)
                         EnvelopeFrontShape()
@@ -455,22 +459,21 @@ struct QrCanvasView: View {
 
                 case .curvedArrow:
                     VStack(spacing: h * 0.02) {
-                        HStack(alignment: .bottom, spacing: w * 0.015) {
-                            CurvedUpArrow()
-                                .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.015), lineCap: .round, lineJoin: .round))
-                                .frame(width: w * 0.14, height: qrSide * 0.72)
-                                .padding(.bottom, -h * 0.04)
-                            qrMatrixCanvas
-                                .frame(width: qrSide + w * 0.04, height: qrSide + w * 0.04)
-                                .padding(w * 0.025)
-                                .background(RoundedRectangle(cornerRadius: w * 0.04).fill(bgCol))
-                        }
+                        qrMatrixCanvas
+                            .frame(width: qrSide + w * 0.04, height: qrSide + w * 0.04)
+                            .padding(w * 0.025)
+                            .background(RoundedRectangle(cornerRadius: w * 0.04).fill(bgCol))
+                            .overlay(alignment: .bottomLeading) {
+                                CurvedUpArrow()
+                                    .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.015), lineCap: .round, lineJoin: .round))
+                                    .frame(width: w * 0.13, height: qrSide * 0.72)
+                                    .offset(x: -w * 0.125, y: h * 0.04)
+                            }
                         Text(cta)
                             .font(.system(size: max(12, w * 0.095), weight: .bold, design: .serif))
                             .italic()
                             .foregroundStyle(primary)
                             .lineLimit(1).minimumScaleFactor(0.45)
-                            .padding(.leading, w * 0.08)
                     }
 
                 case .plainBottom:
@@ -536,38 +539,36 @@ struct QrCanvasView: View {
                     }
 
                 case .takeawayBag:
-                    HStack(alignment: .bottom, spacing: w * 0.025) {
-                        // Coffee cup silhouette on left
+                    // Centered paper bag with QR; side cup tucked cleanly outside left edge
+                    VStack(spacing: 0) {
+                        BagTopZigzag()
+                            .fill(primary)
+                            .frame(width: w * 0.58, height: h * 0.065)
+                        ZStack {
+                            bgCol
+                            qrMatrixCanvas.frame(width: qrSide * 0.86, height: qrSide * 0.86)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        Text(cta)
+                            .font(.system(size: max(9, w * 0.058), weight: .heavy, design: .rounded))
+                            .foregroundStyle(textCol)
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, h * 0.04)
+                            .background(primary)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: w * 0.04))
+                    .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(primary, lineWidth: strokeW * 1.2))
+                    .frame(width: w * 0.58, height: h * 0.76)
+                    .overlay(alignment: .bottomLeading) {
                         VStack(spacing: 2) {
-                            RoundedRectangle(cornerRadius: 2).fill(primary).frame(width: w * 0.14, height: h * 0.03)
-                            RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: max(1.8, strokeW * 0.8)).frame(width: w * 0.18, height: h * 0.035)
+                            RoundedRectangle(cornerRadius: 2).fill(primary).frame(width: w * 0.11, height: h * 0.026)
+                            RoundedRectangle(cornerRadius: 3).stroke(primary, lineWidth: max(1.6, strokeW * 0.75)).frame(width: w * 0.14, height: h * 0.03)
                             TakeawayCupShape()
-                                .stroke(primary, lineWidth: max(2, strokeW))
-                                .frame(width: w * 0.15, height: h * 0.36)
+                                .stroke(primary, lineWidth: max(1.8, strokeW * 0.9))
+                                .frame(width: w * 0.12, height: h * 0.30)
                         }
-                        .padding(.bottom, h * 0.05)
-
-                        // Crinkled paper bag with QR on right
-                        VStack(spacing: 0) {
-                            BagTopZigzag()
-                                .fill(primary)
-                                .frame(width: w * 0.66, height: h * 0.065)
-                            ZStack {
-                                bgCol
-                                qrMatrixCanvas.frame(width: qrSide * 0.88, height: qrSide * 0.88)
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            Text(cta)
-                                .font(.system(size: max(9, w * 0.06), weight: .heavy, design: .rounded))
-                                .foregroundStyle(textCol)
-                                .lineLimit(1).minimumScaleFactor(0.45)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, h * 0.04)
-                                .background(primary)
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: w * 0.04))
-                        .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(primary, lineWidth: strokeW * 1.2))
-                        .frame(width: w * 0.66, height: h * 0.76)
+                        .offset(x: -w * 0.165, y: -h * 0.02)
                     }
 
                 case .giftBox:
@@ -594,17 +595,17 @@ struct QrCanvasView: View {
                         SteamWavesShape()
                             .stroke(primary, style: StrokeStyle(lineWidth: max(2.2, w * 0.02), lineCap: .round))
                             .frame(width: w * 0.34, height: h * 0.11)
-                        HStack(spacing: -w * 0.015) {
-                            RoundedRectangle(cornerRadius: w * 0.06)
-                                .fill(bgCol)
-                                .overlay(RoundedRectangle(cornerRadius: w * 0.06).stroke(primary, lineWidth: strokeW * 1.4))
-                                .overlay(qrMatrixCanvas.frame(width: qrSide * 0.88, height: qrSide * 0.88))
-                                .frame(width: w * 0.66, height: h * 0.56)
-                            CupHandleShape()
-                                .stroke(primary, style: StrokeStyle(lineWidth: max(3, w * 0.03), lineCap: .round))
-                                .frame(width: w * 0.14, height: h * 0.28)
-                        }
-                        .padding(.leading, w * 0.10)
+                        RoundedRectangle(cornerRadius: w * 0.06)
+                            .fill(bgCol)
+                            .overlay(RoundedRectangle(cornerRadius: w * 0.06).stroke(primary, lineWidth: strokeW * 1.4))
+                            .overlay(qrMatrixCanvas.frame(width: qrSide * 0.88, height: qrSide * 0.88))
+                            .frame(width: w * 0.62, height: h * 0.56)
+                            .overlay(alignment: .trailing) {
+                                CupHandleShape()
+                                    .stroke(primary, style: StrokeStyle(lineWidth: max(3, w * 0.03), lineCap: .round))
+                                    .frame(width: w * 0.13, height: h * 0.28)
+                                    .offset(x: w * 0.125)
+                            }
                         Capsule().fill(primary).frame(width: w * 0.68, height: max(4, h * 0.025))
                         Text(cta)
                             .font(.system(size: max(10, w * 0.072), weight: .heavy, design: .rounded))
@@ -613,40 +614,40 @@ struct QrCanvasView: View {
                     }
 
                 case .deliveryScooter:
-                    VStack(spacing: -h * 0.04) {
-                        HStack(alignment: .bottom, spacing: w * 0.015) {
-                            // Delivery cargo box carrying the QR
-                            VStack(spacing: 0) {
-                                ZStack {
-                                    bgCol
-                                    qrMatrixCanvas.frame(width: qrSide * 0.78, height: qrSide * 0.78)
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                Text(cta)
-                                    .font(.system(size: max(8, w * 0.05), weight: .heavy, design: .rounded))
-                                    .foregroundStyle(textCol)
-                                    .lineLimit(1).minimumScaleFactor(0.45)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, h * 0.026)
-                                    .background(primary)
+                    VStack(spacing: -h * 0.025) {
+                        // Centered cargo box carrying the QR
+                        VStack(spacing: 0) {
+                            ZStack {
+                                bgCol
+                                qrMatrixCanvas.frame(width: qrSide * 0.82, height: qrSide * 0.82)
                             }
-                            .clipShape(RoundedRectangle(cornerRadius: w * 0.03))
-                            .overlay(RoundedRectangle(cornerRadius: w * 0.03).stroke(primary, lineWidth: strokeW))
-                            .frame(width: w * 0.58, height: h * 0.52)
-
-                            // Scooter handlebar & front body
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Text(cta)
+                                .font(.system(size: max(8, w * 0.05), weight: .heavy, design: .rounded))
+                                .foregroundStyle(textCol)
+                                .lineLimit(1).minimumScaleFactor(0.45)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, h * 0.026)
+                                .background(primary)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: w * 0.03))
+                        .overlay(RoundedRectangle(cornerRadius: w * 0.03).stroke(primary, lineWidth: strokeW))
+                        .frame(width: w * 0.58, height: h * 0.56)
+                        .overlay(alignment: .bottomTrailing) {
                             Image(systemName: "scooter")
                                 .resizable()
                                 .scaledToFit()
                                 .foregroundStyle(primary)
-                                .frame(width: w * 0.34, height: h * 0.42)
+                                .frame(width: w * 0.22, height: h * 0.22)
+                                .offset(x: w * 0.19, y: h * 0.08)
                         }
-                        // Base wheels accent
-                        HStack(spacing: w * 0.44) {
-                            Circle().fill(primary).frame(width: w * 0.14, height: w * 0.14)
-                            Circle().fill(primary).frame(width: w * 0.14, height: w * 0.14)
+                        // Centered scooter deck & wheels underneath
+                        Capsule().fill(primary).frame(width: w * 0.58, height: max(4, h * 0.028))
+                        HStack(spacing: w * 0.34) {
+                            Circle().fill(primary).frame(width: w * 0.13, height: w * 0.13)
+                            Circle().fill(primary).frame(width: w * 0.13, height: w * 0.13)
                         }
-                        .padding(.top, h * 0.01)
+                        .padding(.top, h * 0.012)
                     }
 
                 case .chefHat:

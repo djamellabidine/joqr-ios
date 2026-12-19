@@ -405,37 +405,38 @@ struct FrameTabView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             SectionCard(title: store.copy.frameExamples) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(FrameExample.all) { ex in
-                            let selected = store.style.frameStyle == ex.style && store.style.frameText == ex.text
-                            Button {
-                                store.style.frameStyle = ex.style
-                                store.style.frameText = ex.text
-                                store.style.framePrimaryHex = ex.primaryHex
-                                store.style.frameAccentHex = ex.accentHex
-                                store.style.frameTextHex = ex.textHex
-                            } label: {
-                                VStack(spacing: 6) {
-                                    FrameStyleIcon(
-                                        style: ex.style,
-                                        primary: Color(argbHex: ex.primaryHex),
-                                        accent: Color(argbHex: ex.accentHex)
-                                    )
-                                    Text(ex.title)
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.primary)
-                                    Text(ex.subtitle)
-                                        .font(.system(size: 10))
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                                .background(RoundedRectangle(cornerRadius: 14).fill(Color(.tertiarySystemGroupedBackground)))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Color.accentColor : .clear, lineWidth: 2))
+                let exampleColumns = [GridItem(.adaptive(minimum: 135, maximum: 220), spacing: 10)]
+                LazyVGrid(columns: exampleColumns, spacing: 10) {
+                    ForEach(FrameExample.all) { ex in
+                        let selected = store.style.frameStyle == ex.style && store.style.frameText == ex.text
+                        Button {
+                            store.style.frameStyle = ex.style
+                            store.style.frameText = ex.text
+                            store.style.framePrimaryHex = ex.primaryHex
+                            store.style.frameAccentHex = ex.accentHex
+                            store.style.frameTextHex = ex.textHex
+                        } label: {
+                            VStack(spacing: 6) {
+                                FrameStyleIcon(
+                                    style: ex.style,
+                                    primary: Color(argbHex: ex.primaryHex),
+                                    accent: Color(argbHex: ex.accentHex)
+                                )
+                                Text(ex.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text(ex.subtitle)
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
                             }
-                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 10)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(Color(.tertiarySystemGroupedBackground)))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? Color.accentColor : .clear, lineWidth: 2))
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
