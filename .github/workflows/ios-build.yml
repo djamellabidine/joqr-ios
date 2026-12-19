@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
   build-unsigned-ipa:
     runs-on: macos-latest
@@ -147,3 +150,36 @@ jobs:
           name: JoQR-iOS-Simulator-zip
           path: JoQR-iOS-Simulator.zip
           retention-days: 30
+
+  publish-release:
+    needs: [ build-unsigned-ipa, simulator-test ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download unsigned IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: JoQR-iOS-unsigned-ipa
+          path: release-assets
+
+      - name: Download Simulator zip artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: JoQR-iOS-Simulator-zip
+          path: release-assets
+
+      - name: Publish permanent GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: JoQR iOS v1.0.0
+          body: |
+            Native **JoQR** iOS app (SwiftUI, iOS 16+) created by **Djamel Labidine**.
+            Copyright © 2026 Djamel Labidine. All rights reserved.
+
+            ### Downloads
+            - **`JoQR-iOS-unsigned.ipa`** — Native ARM64 iOS build for physical iPhones (install free using **Sideloadly** or **AltStore**).
+            - **`JoQR-iOS-Simulator.zip`** — iPhone Simulator build (passed XCTest suite; preview in browser on **Appetize.io**).
+          files: |
+            release-assets/JoQR-iOS-unsigned.ipa
+            release-assets/JoQR-iOS-Simulator.zip
+          make_latest: true
