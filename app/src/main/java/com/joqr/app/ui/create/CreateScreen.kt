@@ -315,7 +315,14 @@ private fun PinnedPreviewCard(
     onExpand: () -> Unit
 ) {
     val geometry = state.geometry
-    GlassCard(elevated = state.style.elevatedPreview) {
+    val bgColor = MaterialTheme.colorScheme.background
+    val isLight = (0.299f * bgColor.red + 0.587f * bgColor.green + 0.114f * bgColor.blue) >= 0.35f
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = if (isLight) Color.White else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        shadowElevation = if (state.style.elevatedPreview) 4.dp else 0.dp
+    ) {
         Box(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
             contentAlignment = Alignment.Center

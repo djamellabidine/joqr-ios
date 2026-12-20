@@ -80,11 +80,11 @@ fun GlassCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isDark) GlassDark else GlassLight,
+            containerColor = if (isDark) GlassDark else Color.White,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (elevated) 6.dp else 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = if (isDark) 0.16f else 0.10f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (elevated) 4.dp else 0.dp),
         content = content
     )
 }

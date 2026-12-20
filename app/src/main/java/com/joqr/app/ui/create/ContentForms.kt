@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -249,6 +250,9 @@ private fun StudioTextField(
     minLines: Int = 1,
     isError: Boolean = false
 ) {
+    val bgLum = MaterialTheme.colorScheme.background
+    val isLight = (0.299f * bgLum.red + 0.587f * bgLum.green + 0.114f * bgLum.blue) >= 0.35f
+    val fieldBg = if (isLight) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -260,6 +264,12 @@ private fun StudioTextField(
         minLines = minLines,
         isError = isError,
         shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = fieldBg,
+            unfocusedContainerColor = fieldBg,
+            disabledContainerColor = fieldBg,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = if (isLight) 0.18f else 0.35f)
+        ),
         modifier = Modifier.fillMaxWidth()
     )
 }
