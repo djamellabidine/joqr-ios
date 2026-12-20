@@ -2,65 +2,93 @@
 
 import SwiftUI
 
-/// Minimal, fast Welcome screen showing the JoQR logo, app name, and Enter button.
+/// Auto-advancing Welcome screen with subtle floating ambient glow orbs,
+/// the JoQR emblem, and app name. No Enter button — glides straight in.
 struct WelcomeView: View {
     let onEnter: () -> Void
     @State private var appeared = false
+    @State private var drift = false
 
     var body: some View {
         ZStack {
             Color(.systemBackground)
                 .ignoresSafeArea()
 
-            VStack(spacing: 24) {
+            // Lightweight GPU-friendly drifting ambient glow orbs
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
                 ZStack {
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.24), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: w * 0.58
+                            )
+                        )
+                        .frame(width: w * 1.16, height: w * 1.16)
+                        .position(
+                            x: w * (drift ? 0.34 : 0.20),
+                            y: h * (drift ? 0.34 : 0.24)
+                        )
+
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(red: 0.024, green: 0.714, blue: 0.831).opacity(0.20), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: w * 0.54
+                            )
+                        )
+                        .frame(width: w * 1.08, height: w * 1.08)
+                        .position(
+                            x: w * (drift ? 0.66 : 0.80),
+                            y: h * (drift ? 0.66 : 0.76)
+                        )
+                }
+            }
+            .ignoresSafeArea()
+
+            VStack(spacing: 22) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color(red: 0.016, green: 0.067, blue: 0.063), Color(red: 0.024, green: 0.173, blue: 0.157)],
+                                colors: [Color(red: 0.016, green: 0.067, blue: 0.063), Color(red: 0.024, green: 0.200, blue: 0.180)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .shadow(color: Color.black.opacity(0.22), radius: 16, y: 8)
+                        .shadow(color: Color(red: 0.063, green: 0.725, blue: 0.506).opacity(0.25), radius: 22, y: 10)
 
-                    // Geometric minimalist QR-frame emblem (matches JoQR launcher icon)
                     JoQrWelcomeEmblem()
-                        .frame(width: 68, height: 68)
+                        .frame(width: 72, height: 72)
                 }
-                .frame(width: 116, height: 116)
+                .frame(width: 124, height: 124)
 
                 Text("JoQR")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
                     .foregroundStyle(.primary)
-
-                Button(action: onEnter) {
-                    Text("Enter")
-                        .font(.system(size: 16, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 42)
-                        .padding(.vertical, 15)
-                        .background(
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [Color(red: 0.063, green: 0.725, blue: 0.506), Color(red: 0.024, green: 0.714, blue: 0.831)],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                        )
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 16)
             }
-            .padding(.horizontal, 32)
             .opacity(appeared ? 1 : 0)
-            .scaleEffect(appeared ? 1 : 0.90)
+            .scaleEffect(appeared ? 1 : 0.88)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onEnter()
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.36)) {
+            withAnimation(.easeOut(duration: 0.42)) {
                 appeared = true
+            }
+            withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) {
+                drift = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.45) {
+                onEnter()
             }
         }
     }
@@ -79,16 +107,9 @@ private struct JoQrWelcomeEmblem: View {
             let box = s * 0.36
             let gap = s * 0.14
             ZStack {
-                // Top-left finder
-                finderSquare(size: box)
-                    .position(x: box / 2, y: box / 2)
-                // Top-right finder
-                finderSquare(size: box)
-                    .position(x: s - box / 2, y: box / 2)
-                // Bottom-left finder
-                finderSquare(size: box)
-                    .position(x: box / 2, y: s - box / 2)
-                // Bottom-right geometric accent dots
+                finderSquare(size: box).position(x: box / 2, y: box / 2)
+                finderSquare(size: box).position(x: s - box / 2, y: box / 2)
+                finderSquare(size: box).position(x: box / 2, y: s - box / 2)
                 RoundedRectangle(cornerRadius: s * 0.04)
                     .fill(grad)
                     .frame(width: box * 0.44, height: box * 0.44)
@@ -101,7 +122,6 @@ private struct JoQrWelcomeEmblem: View {
                     .fill(grad.opacity(0.65))
                     .frame(width: box * 0.26, height: box * 0.26)
                     .position(x: s - box + box * 0.13, y: s - box * 0.20)
-                // Center diamond spark
                 RoundedRectangle(cornerRadius: s * 0.03)
                     .fill(Color.white.opacity(0.9))
                     .frame(width: gap * 0.72, height: gap * 0.72)

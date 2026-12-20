@@ -5,12 +5,14 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var store: JoQrStore
     @State private var showWelcome = true
+    private let accentEmerald = Color(red: 0.063, green: 0.725, blue: 0.506)
 
     var body: some View {
         ZStack(alignment: .bottom) {
             if showWelcome {
                 WelcomeView {
-                    withAnimation(.easeInOut(duration: 0.28)) {
+                    guard showWelcome else { return }
+                    withAnimation(.easeInOut(duration: 0.30)) {
                         showWelcome = false
                     }
                 }
@@ -20,13 +22,13 @@ struct RootView: View {
                 TabView(selection: $store.selectedTab) {
                     CreateView()
                         .tabItem {
-                            Label(store.copy.create, systemImage: "qrcode")
+                            Label(store.copy.create, systemImage: "qrcode.viewfinder")
                         }
                         .tag(0)
 
                     TemplatesView()
                         .tabItem {
-                            Label("Templates", systemImage: "sparkles")
+                            Label("Templates", systemImage: "sparkles.rectangle.stack.fill")
                         }
                         .tag(4)
 
@@ -44,10 +46,11 @@ struct RootView: View {
 
                     SettingsView()
                         .tabItem {
-                            Label(store.copy.settings, systemImage: "gearshape.fill")
+                            Label(store.copy.settings, systemImage: "slider.horizontal.3")
                         }
                         .tag(3)
                 }
+                .tint(accentEmerald)
                 .transition(.opacity)
             }
 
