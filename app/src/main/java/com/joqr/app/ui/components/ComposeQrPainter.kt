@@ -102,60 +102,63 @@ fun DrawScope.drawStyledQr(
             scaledPadding / geometry.moduleSize
         } else 0f
 
-        fun isLiquidActive(c: Int, r: Int): Boolean {
-            if (!geometry.isDataModule(c, r)) return false
-            return logoBounds == null || !geometry.isUnderLogo(c, r, logoBounds, logoPaddingModules)
+        val dim = geometry.dimension
+        val cell = geometry.moduleSize
+        val active = BooleanArray(dim * dim)
+        for (row in 0 until dim) {
+            for (col in 0 until dim) {
+                if (geometry.isDataModule(col, row) &&
+                    (logoBounds == null || !geometry.isUnderLogo(col, row, logoBounds, logoPaddingModules))
+                ) {
+                    active[row * dim + col] = true
+                }
+            }
         }
+        fun isActive(c: Int, r: Int): Boolean =
+            c in 0 until dim && r in 0 until dim && active[r * dim + c]
 
-        for (row in 0 until geometry.dimension) {
-            for (col in 0 until geometry.dimension) {
-                if (!isLiquidActive(col, row)) continue
+        // Batch all QR modules into a single GPU Path draw call for smooth, lag-free rendering.
+        val modulesPath = Path()
+        for (row in 0 until dim) {
+            val top = geometry.moduleTop(row)
+            val rowOffset = row * dim
+            for (col in 0 until dim) {
+                if (!active[rowOffset + col]) continue
                 val left = geometry.moduleLeft(col)
-                val top = geometry.moduleTop(row)
-                val cell = geometry.moduleSize
                 when (style.moduleShape) {
-                    ModuleShape.SQUARE -> drawRect(
-                        brush = moduleBrush,
-                        topLeft = Offset(left + cell * 0.04f, top + cell * 0.04f),
-                        size = Size(cell * 0.92f, cell * 0.92f)
+                    ModuleShape.SQUARE -> modulesPath.addRect(
+                        Rect(left + cell * 0.04f, top + cell * 0.04f, left + cell * 0.96f, top + cell * 0.96f)
                     )
-                    ModuleShape.ROUNDED -> drawRoundRect(
-                        brush = moduleBrush,
-                        topLeft = Offset(left + cell * 0.03f, top + cell * 0.03f),
-                        size = Size(cell * 0.94f, cell * 0.94f),
-                        cornerRadius = CornerRadius(cell * 0.32f)
+                    ModuleShape.ROUNDED -> modulesPath.addRoundRect(
+                        RoundRect(
+                            Rect(left + cell * 0.03f, top + cell * 0.03f, left + cell * 0.97f, top + cell * 0.97f),
+                            CornerRadius(cell * 0.32f)
+                        )
                     )
-                    ModuleShape.DOTS -> drawCircle(
-                        brush = moduleBrush,
-                        center = Offset(left + cell / 2f, top + cell / 2f),
-                        radius = cell * 0.46f
+                    ModuleShape.DOTS -> modulesPath.addOval(
+                        Rect(left + cell * 0.04f, top + cell * 0.04f, left + cell * 0.96f, top + cell * 0.96f)
                     )
-                    ModuleShape.MICRO_DOTS -> drawCircle(
-                        brush = moduleBrush,
-                        center = Offset(left + cell / 2f, top + cell / 2f),
-                        radius = cell * 0.34f
+                    ModuleShape.MICRO_DOTS -> modulesPath.addOval(
+                        Rect(left + cell * 0.16f, top + cell * 0.16f, left + cell * 0.84f, top + cell * 0.84f)
                     )
                     ModuleShape.DIAMOND -> {
-                        val path = Path().apply {
-                            moveTo(left + cell / 2f, top + cell * 0.04f)
-                            lineTo(left + cell * 0.96f, top + cell / 2f)
-                            lineTo(left + cell / 2f, top + cell * 0.96f)
-                            lineTo(left + cell * 0.04f, top + cell / 2f)
-                            close()
-                        }
-                        drawPath(path, brush = moduleBrush)
+                        modulesPath.moveTo(left + cell * 0.5f, top + cell * 0.04f)
+                        modulesPath.lineTo(left + cell * 0.96f, top + cell * 0.5f)
+                        modulesPath.lineTo(left + cell * 0.5f, top + cell * 0.96f)
+                        modulesPath.lineTo(left + cell * 0.04f, top + cell * 0.5f)
+                        modulesPath.close()
                     }
-                    ModuleShape.CLASSY -> drawRoundRect(
-                        brush = moduleBrush,
-                        topLeft = Offset(left + cell * 0.08f, top + cell * 0.08f),
-                        size = Size(cell * 0.84f, cell * 0.84f),
-                        cornerRadius = CornerRadius(cell * 0.22f)
+                    ModuleShape.CLASSY -> modulesPath.addRoundRect(
+                        RoundRect(
+                            Rect(left + cell * 0.08f, top + cell * 0.08f, left + cell * 0.92f, top + cell * 0.92f),
+                            CornerRadius(cell * 0.22f)
+                        )
                     )
                     ModuleShape.LIQUID -> {
-                        val up = isLiquidActive(col, row - 1)
-                        val down = isLiquidActive(col, row + 1)
-                        val lft = isLiquidActive(col - 1, row)
-                        val rgt = isLiquidActive(col + 1, row)
+                        val up = isActive(col, row - 1)
+                        val down = isActive(col, row + 1)
+                        val lft = isActive(col - 1, row)
+                        val rgt = isActive(col + 1, row)
                         val r = cell * 0.45f
                         val bleed = cell * 0.015f
                         val rect = Rect(
@@ -164,18 +167,20 @@ fun DrawScope.drawStyledQr(
                             left + cell + if (rgt) bleed else 0f,
                             top + cell + if (down) bleed else 0f
                         )
-                        val rr = RoundRect(
-                            rect = rect,
-                            topLeft = CornerRadius(if (up || lft) 0f else r),
-                            topRight = CornerRadius(if (up || rgt) 0f else r),
-                            bottomRight = CornerRadius(if (down || rgt) 0f else r),
-                            bottomLeft = CornerRadius(if (down || lft) 0f else r)
+                        modulesPath.addRoundRect(
+                            RoundRect(
+                                rect = rect,
+                                topLeft = CornerRadius(if (up || lft) 0f else r),
+                                topRight = CornerRadius(if (up || rgt) 0f else r),
+                                bottomRight = CornerRadius(if (down || rgt) 0f else r),
+                                bottomLeft = CornerRadius(if (down || lft) 0f else r)
+                            )
                         )
-                        drawPath(Path().apply { addRoundRect(rr) }, brush = moduleBrush)
                     }
                 }
             }
         }
+        drawPath(modulesPath, brush = moduleBrush)
 
         val outerBrush = style.eyeOuterColor?.let { SolidColor(Color(it)) } ?: moduleBrush
         val innerBrush = style.eyeInnerColor?.let { SolidColor(Color(it)) } ?: moduleBrush
