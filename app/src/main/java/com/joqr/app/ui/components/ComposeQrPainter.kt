@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -271,126 +273,141 @@ private fun DrawScope.drawFrame(
     geometry: QrGeometry,
     textMeasurer: TextMeasurer?
 ) {
-    val top = geometry.frameTop
+    val slot = geometry.slot ?: QrGeometry.slotFor(frame.style)
     val bg = Color(frame.backgroundColor)
     val accent = Color(frame.accentColor)
     val s = geometry.canvasSize
-    val fh = geometry.frameHeight
     val sw = s * 0.020f
     val fg = Color(frame.textColor)
     when (frame.style) {
         FrameStyle.NONE -> Unit
         FrameStyle.SIMPLE -> {
-            drawRoundRect(bg, Offset(s * 0.09f, s * 0.04f), Size(s * 0.82f, s * 0.92f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.09f, top), Size(s * 0.82f, s * 0.96f - top))
+            drawRoundRect(bg, Offset(s * 0.14f, s * 0.06f), Size(s * 0.72f, s * 0.88f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.14f, s * 0.78f), Size(s * 0.72f, s * 0.16f))
         }
         FrameStyle.TOP_BUBBLE -> {
-            drawRoundRect(bg, Offset(s * 0.22f, s * 0.02f), Size(s * 0.56f, fh * 0.68f), CornerRadius(fh * 0.18f))
-            val tri = Path().apply { moveTo(s * 0.5f, fh * 0.88f); lineTo(s * 0.45f, fh * 0.68f); lineTo(s * 0.55f, fh * 0.68f); close() }
+            drawRoundRect(bg, Offset(s * 0.22f, s * 0.05f), Size(s * 0.56f, s * 0.13f), CornerRadius(s * 0.035f))
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.23f); lineTo(s * 0.45f, s * 0.18f); lineTo(s * 0.55f, s * 0.18f); close() }
             drawPath(tri, bg)
-            drawRoundRect(bg, Offset(s * 0.11f, s * 0.17f), Size(s * 0.78f, s * 0.78f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRoundRect(bg, Offset(s * 0.15f, s * 0.25f), Size(s * 0.70f, s * 0.68f), CornerRadius(s * 0.04f), style = Stroke(sw))
         }
         FrameStyle.BOTTOM_BUBBLE -> {
-            drawRoundRect(bg, Offset(s * 0.11f, s * 0.03f), Size(s * 0.78f, top - s * 0.06f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            val tri = Path().apply { moveTo(s * 0.5f, top - fh * 0.02f); lineTo(s * 0.45f, top + fh * 0.18f); lineTo(s * 0.55f, top + fh * 0.18f); close() }
+            drawRoundRect(bg, Offset(s * 0.15f, s * 0.06f), Size(s * 0.70f, s * 0.66f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.74f); lineTo(s * 0.45f, s * 0.79f); lineTo(s * 0.55f, s * 0.79f); close() }
             drawPath(tri, bg)
-            drawRoundRect(bg, Offset(s * 0.20f, top + fh * 0.16f), Size(s * 0.60f, fh * 0.72f), CornerRadius(fh * 0.20f))
+            drawRoundRect(bg, Offset(s * 0.20f, s * 0.79f), Size(s * 0.60f, s * 0.14f), CornerRadius(s * 0.035f))
         }
         FrameStyle.PILL_BADGE -> {
-            drawRoundRect(bg, Offset(s * 0.11f, s * 0.03f), Size(s * 0.78f, top - s * 0.06f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            drawRoundRect(bg, Offset(s * 0.14f, top + fh * 0.12f), Size(s * 0.72f, fh * 0.74f), CornerRadius(fh * 0.37f))
-            drawCircle(fg, radius = fh * 0.24f, center = Offset(s * 0.22f, top + fh * 0.49f))
+            drawRoundRect(bg, Offset(s * 0.15f, s * 0.06f), Size(s * 0.70f, s * 0.66f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRoundRect(bg, Offset(s * 0.14f, s * 0.79f), Size(s * 0.72f, s * 0.14f), CornerRadius(s * 0.07f))
+            drawCircle(fg, radius = s * 0.042f, center = Offset(s * 0.22f, s * 0.86f))
         }
         FrameStyle.ENVELOPE -> {
             val env = Path().apply {
-                moveTo(s * 0.08f, top - fh * 0.42f); lineTo(s * 0.5f, top + fh * 0.02f); lineTo(s * 0.92f, top - fh * 0.42f)
-                lineTo(s * 0.92f, s * 0.97f); lineTo(s * 0.08f, s * 0.97f); close()
+                moveTo(s * 0.10f, s * 0.52f); lineTo(s * 0.50f, s * 0.64f); lineTo(s * 0.90f, s * 0.52f)
+                lineTo(s * 0.90f, s * 0.95f); lineTo(s * 0.10f, s * 0.95f); close()
             }
             drawPath(env, bg)
         }
         FrameStyle.SCRIPT_TEXT -> {
             val curve = Path().apply {
-                moveTo(s * 0.20f, s * 0.94f)
-                quadraticTo(s * 0.5f, s * 0.89f, s * 0.80f, s * 0.94f)
+                moveTo(s * 0.20f, s * 0.91f)
+                quadraticTo(s * 0.50f, s * 0.86f, s * 0.80f, s * 0.91f)
             }
             drawPath(curve, bg, style = Stroke(s * 0.016f, cap = StrokeCap.Round))
         }
         FrameStyle.CURVED_ARROW -> {
             val arrow = Path().apply {
-                moveTo(s * 0.20f, top + fh * 0.32f)
-                quadraticTo(s * 0.05f, s * 0.56f, s * 0.16f, s * 0.32f)
-                moveTo(s * 0.10f, s * 0.37f); lineTo(s * 0.16f, s * 0.31f); lineTo(s * 0.21f, s * 0.39f)
+                moveTo(s * 0.17f, s * 0.80f)
+                quadraticTo(s * 0.05f, s * 0.56f, s * 0.15f, s * 0.31f)
+                moveTo(s * 0.09f, s * 0.36f); lineTo(s * 0.15f, s * 0.30f); lineTo(s * 0.19f, s * 0.38f)
             }
             drawPath(arrow, bg, style = Stroke(s * 0.018f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         FrameStyle.PLAIN_BOTTOM -> {
-            drawRoundRect(bg, Offset(s * 0.11f, s * 0.03f), Size(s * 0.78f, top - s * 0.04f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRoundRect(bg, Offset(s * 0.15f, s * 0.06f), Size(s * 0.70f, s * 0.70f), CornerRadius(s * 0.04f), style = Stroke(sw))
         }
         FrameStyle.SHOPPING_BAG -> {
             val handle = Path().apply {
-                moveTo(s * 0.36f, s * 0.14f)
-                cubicTo(s * 0.36f, s * 0.01f, s * 0.64f, s * 0.01f, s * 0.64f, s * 0.14f)
+                moveTo(s * 0.36f, s * 0.21f)
+                cubicTo(s * 0.36f, s * 0.05f, s * 0.64f, s * 0.05f, s * 0.64f, s * 0.21f)
             }
             drawPath(handle, bg, style = Stroke(s * 0.026f, cap = StrokeCap.Round))
-            drawRoundRect(bg, Offset(s * 0.14f, s * 0.12f), Size(s * 0.72f, s * 0.84f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.14f, top), Size(s * 0.72f, s * 0.96f - top))
+            drawRoundRect(bg, Offset(s * 0.19f, s * 0.20f), Size(s * 0.62f, s * 0.74f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.19f, s * 0.79f), Size(s * 0.62f, s * 0.15f))
         }
         FrameStyle.SPEED_LINES -> {
             val rays = listOf(
-                0.04f to 0.24f to (0.11f to 0.17f), 0.03f to 0.48f to (0.10f to 0.41f), 0.05f to 0.72f to (0.11f to 0.65f),
-                0.89f to 0.22f to (0.96f to 0.15f), 0.90f to 0.48f to (0.97f to 0.41f), 0.89f to 0.74f to (0.95f to 0.67f)
+                0.04f to 0.28f to (0.12f to 0.20f),
+                0.03f to 0.50f to (0.11f to 0.42f),
+                0.05f to 0.72f to (0.12f to 0.64f),
+                0.88f to 0.26f to (0.96f to 0.18f),
+                0.89f to 0.50f to (0.97f to 0.42f),
+                0.88f to 0.74f to (0.95f to 0.66f)
             )
-            rays.forEach { (start, end) -> drawLine(bg, Offset(s * start.first, s * start.second), Offset(s * end.first, s * end.second), s * 0.015f, cap = StrokeCap.Round) }
-            drawRoundRect(bg, Offset(s * 0.14f, s * 0.05f), Size(s * 0.72f, s * 0.90f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.14f, top), Size(s * 0.72f, s * 0.95f - top))
+            rays.forEach { (start, end) ->
+                drawLine(bg, Offset(s * start.first, s * start.second), Offset(s * end.first, s * end.second), s * 0.015f, cap = StrokeCap.Round)
+            }
+            drawRoundRect(bg, Offset(s * 0.18f, s * 0.08f), Size(s * 0.64f, s * 0.82f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.18f, s * 0.75f), Size(s * 0.64f, s * 0.15f))
         }
         FrameStyle.TAKEAWAY_BAG -> {
-            drawRoundRect(bg, Offset(s * 0.05f, s * 0.44f), Size(s * 0.13f, s * 0.42f), CornerRadius(s * 0.02f), style = Stroke(sw * 0.85f))
-            drawRoundRect(bg, Offset(s * 0.035f, s * 0.39f), Size(s * 0.16f, s * 0.055f), CornerRadius(s * 0.015f))
-            drawRoundRect(bg, Offset(s * 0.21f, s * 0.06f), Size(s * 0.58f, s * 0.89f), CornerRadius(s * 0.03f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.21f, s * 0.06f), Size(s * 0.58f, s * 0.06f))
-            drawRect(bg, Offset(s * 0.21f, top), Size(s * 0.58f, s * 0.95f - top))
+            drawRoundRect(bg, Offset(s * 0.06f, s * 0.56f), Size(s * 0.12f, s * 0.32f), CornerRadius(s * 0.02f), style = Stroke(sw * 0.85f))
+            drawRoundRect(bg, Offset(s * 0.045f, s * 0.51f), Size(s * 0.15f, s * 0.05f), CornerRadius(s * 0.015f))
+            drawRoundRect(bg, Offset(s * 0.23f, s * 0.20f), Size(s * 0.54f, s * 0.70f), CornerRadius(s * 0.03f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.23f, s * 0.20f), Size(s * 0.54f, s * 0.07f))
+            drawRect(bg, Offset(s * 0.23f, s * 0.76f), Size(s * 0.54f, s * 0.14f))
         }
         FrameStyle.GIFT_BOX -> {
-            drawOval(bg, Offset(s * 0.28f, s * 0.01f), Size(s * 0.20f, s * 0.09f))
-            drawOval(bg, Offset(s * 0.52f, s * 0.01f), Size(s * 0.20f, s * 0.09f))
-            drawCircle(accent, radius = s * 0.034f, center = Offset(s * 0.5f, s * 0.06f))
-            drawRoundRect(bg, Offset(s * 0.14f, s * 0.08f), Size(s * 0.72f, s * 0.10f), CornerRadius(s * 0.025f))
-            drawRoundRect(bg, Offset(s * 0.18f, s * 0.16f), Size(s * 0.64f, top - s * 0.18f), CornerRadius(s * 0.035f), style = Stroke(sw))
-            drawRoundRect(bg, Offset(s * 0.18f, top + fh * 0.08f), Size(s * 0.64f, fh * 0.78f), CornerRadius(s * 0.03f))
+            drawOval(bg, Offset(s * 0.29f, s * 0.08f), Size(s * 0.20f, s * 0.12f))
+            drawOval(bg, Offset(s * 0.51f, s * 0.08f), Size(s * 0.20f, s * 0.12f))
+            drawCircle(accent, radius = s * 0.034f, center = Offset(s * 0.50f, s * 0.14f))
+            drawRoundRect(bg, Offset(s * 0.14f, s * 0.21f), Size(s * 0.72f, s * 0.14f), CornerRadius(s * 0.03f))
+            drawRoundRect(bg, Offset(s * 0.20f, s * 0.35f), Size(s * 0.60f, s * 0.56f), CornerRadius(s * 0.035f), style = Stroke(sw))
         }
         FrameStyle.COFFEE_CUP -> {
-            drawRoundRect(bg, Offset(s * 0.20f, s * 0.08f), Size(s * 0.60f, top - s * 0.12f), CornerRadius(s * 0.08f), style = Stroke(sw))
-            drawArc(bg, -85f, 170f, false, Offset(s * 0.70f, s * 0.24f), Size(s * 0.20f, s * 0.26f), style = Stroke(sw * 1.25f, cap = StrokeCap.Round))
-            drawRoundRect(bg, Offset(s * 0.14f, top - s * 0.045f), Size(s * 0.72f, s * 0.048f), CornerRadius(s * 0.024f))
+            listOf(0.40f, 0.50f, 0.60f).forEach { sx ->
+                val steam = Path().apply {
+                    moveTo(s * sx, s * 0.21f)
+                    cubicTo(s * (sx - 0.025f), s * 0.16f, s * (sx + 0.025f), s * 0.11f, s * sx, s * 0.06f)
+                }
+                drawPath(steam, bg, style = Stroke(s * 0.015f, cap = StrokeCap.Round))
+            }
+            drawRoundRect(bg, Offset(s * 0.23f, s * 0.25f), Size(s * 0.54f, s * 0.50f), CornerRadius(s * 0.08f), style = Stroke(sw))
+            drawArc(bg, -85f, 170f, false, Offset(s * 0.73f, s * 0.34f), Size(s * 0.16f, s * 0.28f), style = Stroke(sw * 1.25f, cap = StrokeCap.Round))
+            drawRoundRect(bg, Offset(s * 0.16f, s * 0.75f), Size(s * 0.68f, s * 0.06f), CornerRadius(s * 0.03f))
         }
         FrameStyle.DELIVERY_SCOOTER -> {
-            drawRoundRect(bg, Offset(s * 0.20f, s * 0.04f), Size(s * 0.60f, top - s * 0.06f), CornerRadius(s * 0.035f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.20f, top - fh * 0.04f), Size(s * 0.60f, fh * 0.68f))
-            drawCircle(bg, radius = s * 0.07f, center = Offset(s * 0.30f, s * 0.94f))
-            drawCircle(bg, radius = s * 0.07f, center = Offset(s * 0.70f, s * 0.94f))
+            drawRoundRect(bg, Offset(s * 0.24f, s * 0.10f), Size(s * 0.52f, s * 0.57f), CornerRadius(s * 0.035f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.24f, s * 0.55f), Size(s * 0.52f, s * 0.12f))
+            drawRoundRect(bg, Offset(s * 0.22f, s * 0.71f), Size(s * 0.56f, s * 0.05f), CornerRadius(s * 0.025f))
+            drawCircle(bg, radius = s * 0.065f, center = Offset(s * 0.33f, s * 0.84f))
+            drawCircle(bg, radius = s * 0.065f, center = Offset(s * 0.67f, s * 0.84f))
         }
         FrameStyle.CHEF_HAT -> {
-            drawCircle(bg, radius = s * 0.08f, center = Offset(s * 0.38f, s * 0.09f), style = Stroke(sw * 0.85f))
-            drawCircle(bg, radius = s * 0.09f, center = Offset(s * 0.50f, s * 0.06f), style = Stroke(sw * 0.85f))
-            drawCircle(bg, radius = s * 0.08f, center = Offset(s * 0.62f, s * 0.09f), style = Stroke(sw * 0.85f))
-            drawRoundRect(bg, Offset(s * 0.18f, s * 0.12f), Size(s * 0.64f, s * 0.82f), CornerRadius(s * 0.04f), style = Stroke(sw))
-            drawRect(bg, Offset(s * 0.18f, top), Size(s * 0.64f, s * 0.94f - top))
+            drawCircle(bg, radius = s * 0.075f, center = Offset(s * 0.37f, s * 0.18f), style = Stroke(sw * 0.85f))
+            drawCircle(bg, radius = s * 0.085f, center = Offset(s * 0.50f, s * 0.14f), style = Stroke(sw * 0.85f))
+            drawCircle(bg, radius = s * 0.075f, center = Offset(s * 0.63f, s * 0.18f), style = Stroke(sw * 0.85f))
+            drawRect(bg, Offset(s * 0.28f, s * 0.23f), Size(s * 0.44f, s * 0.08f))
+            drawRoundRect(bg, Offset(s * 0.20f, s * 0.31f), Size(s * 0.60f, s * 0.62f), CornerRadius(s * 0.04f), style = Stroke(sw))
+            drawRect(bg, Offset(s * 0.20f, s * 0.80f), Size(s * 0.60f, s * 0.13f))
         }
         FrameStyle.NOTCH_BAR -> {
-            val tri = Path().apply { moveTo(s * 0.5f, top - fh * 0.06f); lineTo(s * 0.44f, top + fh * 0.14f); lineTo(s * 0.56f, top + fh * 0.14f); close() }
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.73f); lineTo(s * 0.44f, s * 0.78f); lineTo(s * 0.56f, s * 0.78f); close() }
             drawPath(tri, bg)
-            drawRoundRect(bg, Offset(s * 0.12f, top + fh * 0.10f), Size(s * 0.76f, fh * 0.80f), CornerRadius(s * 0.03f))
+            drawRoundRect(bg, Offset(s * 0.13f, s * 0.78f), Size(s * 0.74f, s * 0.15f), CornerRadius(s * 0.03f))
         }
     }
 
     val text = frame.text.trim()
     if (textMeasurer != null && text.isNotEmpty()) {
-        val fontSizePx = geometry.frameHeight * 0.40f
+        val fontSizePx = s * slot.textSizeRatio
         val style = TextStyle(
             color = Color(frame.textColor),
             fontSize = fontSizePx.toSp(),
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            fontFamily = if (slot.italicSerif) FontFamily.Serif else FontFamily.SansSerif,
+            fontStyle = if (slot.italicSerif) FontStyle.Italic else FontStyle.Normal
         )
         val result = textMeasurer.measure(
             text = text,
@@ -399,10 +416,10 @@ private fun DrawScope.drawFrame(
             overflow = TextOverflow.Ellipsis
         )
         val textWidth = result.size.width.toFloat()
-        val maxWidth = geometry.canvasSize * 0.72f
+        val maxWidth = s * slot.textMaxWidth
         val fitScale = if (textWidth > maxWidth && textWidth > 0f) maxWidth / textWidth else 1f
-        val centerX = geometry.canvasSize / 2f
-        val centerY = geometry.frameTop + geometry.frameHeight / 2f
+        val centerX = s / 2f
+        val centerY = s * slot.textCenterY
         scale(scaleX = fitScale, scaleY = fitScale, pivot = Offset(centerX, centerY)) {
             drawText(
                 textLayoutResult = result,

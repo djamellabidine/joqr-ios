@@ -21,7 +21,8 @@ class QrRenderEngine @Inject constructor(
             quietZone = request.style.quietZone.coerceIn(0, 12),
             canvasSize = resolutionPx.toFloat(),
             hasFrame = request.style.frame.style != FrameStyle.NONE,
-            frameQrScale = request.style.frame.qrScale
+            frameQrScale = request.style.frame.qrScale,
+            frameStyle = request.style.frame.style
         )
     }
 

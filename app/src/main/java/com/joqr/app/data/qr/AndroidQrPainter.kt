@@ -225,11 +225,8 @@ private fun leafRadii(big: Float, small: Float): FloatArray = floatArrayOf(
 )
 
 private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
-    val top = geometry.frameTop
-    val bottom = geometry.canvasSize
     val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frame.backgroundColor.toInt() }
     val s = geometry.canvasSize
-    val fh = geometry.frameHeight
     val sw = s * 0.020f
     val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = frame.backgroundColor.toInt()
@@ -243,98 +240,108 @@ private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
     when (frame.style) {
         FrameStyle.NONE -> Unit
         FrameStyle.SIMPLE -> {
-            drawRoundRect(RectF(s * 0.09f, s * 0.04f, s * 0.91f, s * 0.96f), s * 0.04f, s * 0.04f, strokePaint)
-            drawRect(RectF(s * 0.09f, top, s * 0.91f, s * 0.96f), framePaint)
+            drawRoundRect(RectF(s * 0.14f, s * 0.06f, s * 0.86f, s * 0.94f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRect(RectF(s * 0.14f, s * 0.78f, s * 0.86f, s * 0.94f), framePaint)
         }
         FrameStyle.TOP_BUBBLE -> {
-            drawRoundRect(RectF(s * 0.22f, s * 0.02f, s * 0.78f, s * 0.02f + fh * 0.68f), fh * 0.18f, fh * 0.18f, framePaint)
-            val tri = Path().apply { moveTo(s * 0.5f, fh * 0.88f); lineTo(s * 0.45f, fh * 0.68f); lineTo(s * 0.55f, fh * 0.68f); close() }
+            drawRoundRect(RectF(s * 0.22f, s * 0.05f, s * 0.78f, s * 0.18f), s * 0.035f, s * 0.035f, framePaint)
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.23f); lineTo(s * 0.45f, s * 0.18f); lineTo(s * 0.55f, s * 0.18f); close() }
             drawPath(tri, framePaint)
-            drawRoundRect(RectF(s * 0.11f, s * 0.17f, s * 0.89f, s * 0.95f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRoundRect(RectF(s * 0.15f, s * 0.25f, s * 0.85f, s * 0.93f), s * 0.04f, s * 0.04f, strokePaint)
         }
         FrameStyle.BOTTOM_BUBBLE -> {
-            drawRoundRect(RectF(s * 0.11f, s * 0.03f, s * 0.89f, top - s * 0.03f), s * 0.04f, s * 0.04f, strokePaint)
-            val tri = Path().apply { moveTo(s * 0.5f, top - fh * 0.02f); lineTo(s * 0.45f, top + fh * 0.18f); lineTo(s * 0.55f, top + fh * 0.18f); close() }
+            drawRoundRect(RectF(s * 0.15f, s * 0.06f, s * 0.85f, s * 0.72f), s * 0.04f, s * 0.04f, strokePaint)
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.74f); lineTo(s * 0.45f, s * 0.79f); lineTo(s * 0.55f, s * 0.79f); close() }
             drawPath(tri, framePaint)
-            drawRoundRect(RectF(s * 0.20f, top + fh * 0.16f, s * 0.80f, top + fh * 0.88f), fh * 0.20f, fh * 0.20f, framePaint)
+            drawRoundRect(RectF(s * 0.20f, s * 0.79f, s * 0.80f, s * 0.93f), s * 0.035f, s * 0.035f, framePaint)
         }
         FrameStyle.PILL_BADGE -> {
-            drawRoundRect(RectF(s * 0.11f, s * 0.03f, s * 0.89f, top - s * 0.03f), s * 0.04f, s * 0.04f, strokePaint)
-            drawRoundRect(RectF(s * 0.14f, top + fh * 0.12f, s * 0.86f, top + fh * 0.86f), fh * 0.37f, fh * 0.37f, framePaint)
-            drawCircle(s * 0.22f, top + fh * 0.49f, fh * 0.24f, fgPaint)
+            drawRoundRect(RectF(s * 0.15f, s * 0.06f, s * 0.85f, s * 0.72f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRoundRect(RectF(s * 0.14f, s * 0.79f, s * 0.86f, s * 0.93f), s * 0.07f, s * 0.07f, framePaint)
+            drawCircle(s * 0.22f, s * 0.86f, s * 0.042f, fgPaint)
         }
         FrameStyle.ENVELOPE -> {
             val env = Path().apply {
-                moveTo(s * 0.08f, top - fh * 0.42f); lineTo(s * 0.5f, top + fh * 0.02f); lineTo(s * 0.92f, top - fh * 0.42f)
-                lineTo(s * 0.92f, s * 0.97f); lineTo(s * 0.08f, s * 0.97f); close()
+                moveTo(s * 0.10f, s * 0.52f); lineTo(s * 0.50f, s * 0.64f); lineTo(s * 0.90f, s * 0.52f)
+                lineTo(s * 0.90f, s * 0.95f); lineTo(s * 0.10f, s * 0.95f); close()
             }
             drawPath(env, framePaint)
         }
         FrameStyle.SCRIPT_TEXT -> {
-            val curve = Path().apply { moveTo(s * 0.20f, s * 0.94f); quadTo(s * 0.5f, s * 0.89f, s * 0.80f, s * 0.94f) }
+            val curve = Path().apply { moveTo(s * 0.20f, s * 0.91f); quadTo(s * 0.50f, s * 0.86f, s * 0.80f, s * 0.91f) }
             drawPath(curve, strokePaint)
         }
         FrameStyle.CURVED_ARROW -> {
             val arrow = Path().apply {
-                moveTo(s * 0.20f, top + fh * 0.32f); quadTo(s * 0.05f, s * 0.56f, s * 0.16f, s * 0.32f)
-                moveTo(s * 0.10f, s * 0.37f); lineTo(s * 0.16f, s * 0.31f); lineTo(s * 0.21f, s * 0.39f)
+                moveTo(s * 0.17f, s * 0.80f); quadTo(s * 0.05f, s * 0.56f, s * 0.15f, s * 0.31f)
+                moveTo(s * 0.09f, s * 0.36f); lineTo(s * 0.15f, s * 0.30f); lineTo(s * 0.19f, s * 0.38f)
             }
             drawPath(arrow, strokePaint)
         }
         FrameStyle.PLAIN_BOTTOM -> {
-            drawRoundRect(RectF(s * 0.11f, s * 0.03f, s * 0.89f, top - s * 0.01f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRoundRect(RectF(s * 0.15f, s * 0.06f, s * 0.85f, s * 0.76f), s * 0.04f, s * 0.04f, strokePaint)
         }
         FrameStyle.SHOPPING_BAG -> {
-            val handle = Path().apply { moveTo(s * 0.36f, s * 0.14f); cubicTo(s * 0.36f, s * 0.01f, s * 0.64f, s * 0.01f, s * 0.64f, s * 0.14f) }
+            val handle = Path().apply { moveTo(s * 0.36f, s * 0.21f); cubicTo(s * 0.36f, s * 0.05f, s * 0.64f, s * 0.05f, s * 0.64f, s * 0.21f) }
             drawPath(handle, strokePaint)
-            drawRoundRect(RectF(s * 0.14f, s * 0.12f, s * 0.86f, s * 0.96f), s * 0.04f, s * 0.04f, strokePaint)
-            drawRect(RectF(s * 0.14f, top, s * 0.86f, s * 0.96f), framePaint)
+            drawRoundRect(RectF(s * 0.19f, s * 0.20f, s * 0.81f, s * 0.94f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRect(RectF(s * 0.19f, s * 0.79f, s * 0.81f, s * 0.94f), framePaint)
         }
         FrameStyle.SPEED_LINES -> {
-            drawLine(s * 0.04f, s * 0.24f, s * 0.11f, s * 0.17f, strokePaint)
-            drawLine(s * 0.03f, s * 0.48f, s * 0.10f, s * 0.41f, strokePaint)
-            drawLine(s * 0.89f, s * 0.22f, s * 0.96f, s * 0.15f, strokePaint)
-            drawLine(s * 0.90f, s * 0.48f, s * 0.97f, s * 0.41f, strokePaint)
-            drawRoundRect(RectF(s * 0.14f, s * 0.05f, s * 0.86f, s * 0.95f), s * 0.04f, s * 0.04f, strokePaint)
-            drawRect(RectF(s * 0.14f, top, s * 0.86f, s * 0.95f), framePaint)
+            drawLine(s * 0.04f, s * 0.28f, s * 0.12f, s * 0.20f, strokePaint)
+            drawLine(s * 0.03f, s * 0.50f, s * 0.11f, s * 0.42f, strokePaint)
+            drawLine(s * 0.05f, s * 0.72f, s * 0.12f, s * 0.64f, strokePaint)
+            drawLine(s * 0.88f, s * 0.26f, s * 0.96f, s * 0.18f, strokePaint)
+            drawLine(s * 0.89f, s * 0.50f, s * 0.97f, s * 0.42f, strokePaint)
+            drawLine(s * 0.88f, s * 0.74f, s * 0.95f, s * 0.66f, strokePaint)
+            drawRoundRect(RectF(s * 0.18f, s * 0.08f, s * 0.82f, s * 0.90f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRect(RectF(s * 0.18f, s * 0.75f, s * 0.82f, s * 0.90f), framePaint)
         }
         FrameStyle.TAKEAWAY_BAG -> {
-            drawRoundRect(RectF(s * 0.05f, s * 0.44f, s * 0.18f, s * 0.86f), s * 0.02f, s * 0.02f, strokePaint)
-            drawRoundRect(RectF(s * 0.035f, s * 0.39f, s * 0.195f, s * 0.445f), s * 0.015f, s * 0.015f, framePaint)
-            drawRoundRect(RectF(s * 0.21f, s * 0.06f, s * 0.79f, s * 0.95f), s * 0.03f, s * 0.03f, strokePaint)
-            drawRect(RectF(s * 0.21f, s * 0.06f, s * 0.79f, s * 0.12f), framePaint)
-            drawRect(RectF(s * 0.21f, top, s * 0.79f, s * 0.95f), framePaint)
+            drawRoundRect(RectF(s * 0.06f, s * 0.56f, s * 0.18f, s * 0.88f), s * 0.02f, s * 0.02f, strokePaint)
+            drawRoundRect(RectF(s * 0.045f, s * 0.51f, s * 0.195f, s * 0.56f), s * 0.015f, s * 0.015f, framePaint)
+            drawRoundRect(RectF(s * 0.23f, s * 0.20f, s * 0.77f, s * 0.90f), s * 0.03f, s * 0.03f, strokePaint)
+            drawRect(RectF(s * 0.23f, s * 0.20f, s * 0.77f, s * 0.27f), framePaint)
+            drawRect(RectF(s * 0.23f, s * 0.76f, s * 0.77f, s * 0.90f), framePaint)
         }
         FrameStyle.GIFT_BOX -> {
-            drawOval(RectF(s * 0.28f, s * 0.01f, s * 0.48f, s * 0.10f), framePaint)
-            drawOval(RectF(s * 0.52f, s * 0.01f, s * 0.72f, s * 0.10f), framePaint)
-            drawCircle(s * 0.5f, s * 0.06f, s * 0.034f, accentPaint)
-            drawRoundRect(RectF(s * 0.14f, s * 0.08f, s * 0.86f, s * 0.18f), s * 0.025f, s * 0.025f, framePaint)
-            drawRoundRect(RectF(s * 0.18f, s * 0.16f, s * 0.82f, top - s * 0.02f), s * 0.035f, s * 0.035f, strokePaint)
-            drawRoundRect(RectF(s * 0.18f, top + fh * 0.08f, s * 0.82f, top + fh * 0.86f), s * 0.03f, s * 0.03f, framePaint)
+            drawOval(RectF(s * 0.29f, s * 0.08f, s * 0.49f, s * 0.20f), framePaint)
+            drawOval(RectF(s * 0.51f, s * 0.08f, s * 0.71f, s * 0.20f), framePaint)
+            drawCircle(s * 0.50f, s * 0.14f, s * 0.034f, accentPaint)
+            drawRoundRect(RectF(s * 0.14f, s * 0.21f, s * 0.86f, s * 0.35f), s * 0.03f, s * 0.03f, framePaint)
+            drawRoundRect(RectF(s * 0.20f, s * 0.35f, s * 0.80f, s * 0.91f), s * 0.035f, s * 0.035f, strokePaint)
         }
         FrameStyle.COFFEE_CUP -> {
-            drawRoundRect(RectF(s * 0.20f, s * 0.08f, s * 0.80f, top - s * 0.04f), s * 0.08f, s * 0.08f, strokePaint)
-            drawArc(RectF(s * 0.70f, s * 0.24f, s * 0.90f, s * 0.50f), -85f, 170f, false, strokePaint)
-            drawRoundRect(RectF(s * 0.14f, top - s * 0.045f, s * 0.86f, top + s * 0.003f), s * 0.024f, s * 0.024f, framePaint)
+            listOf(0.40f, 0.50f, 0.60f).forEach { sx ->
+                val steam = Path().apply {
+                    moveTo(s * sx, s * 0.21f)
+                    cubicTo(s * (sx - 0.025f), s * 0.16f, s * (sx + 0.025f), s * 0.11f, s * sx, s * 0.06f)
+                }
+                drawPath(steam, strokePaint)
+            }
+            drawRoundRect(RectF(s * 0.23f, s * 0.25f, s * 0.77f, s * 0.75f), s * 0.08f, s * 0.08f, strokePaint)
+            drawArc(RectF(s * 0.73f, s * 0.34f, s * 0.89f, s * 0.62f), -85f, 170f, false, strokePaint)
+            drawRoundRect(RectF(s * 0.16f, s * 0.75f, s * 0.84f, s * 0.81f), s * 0.03f, s * 0.03f, framePaint)
         }
         FrameStyle.DELIVERY_SCOOTER -> {
-            drawRoundRect(RectF(s * 0.20f, s * 0.04f, s * 0.80f, top - s * 0.02f), s * 0.035f, s * 0.035f, strokePaint)
-            drawRect(RectF(s * 0.20f, top - fh * 0.04f, s * 0.80f, top + fh * 0.64f), framePaint)
-            drawCircle(s * 0.30f, s * 0.94f, s * 0.07f, framePaint)
-            drawCircle(s * 0.70f, s * 0.94f, s * 0.07f, framePaint)
+            drawRoundRect(RectF(s * 0.24f, s * 0.10f, s * 0.76f, s * 0.67f), s * 0.035f, s * 0.035f, strokePaint)
+            drawRect(RectF(s * 0.24f, s * 0.55f, s * 0.76f, s * 0.67f), framePaint)
+            drawRoundRect(RectF(s * 0.22f, s * 0.71f, s * 0.78f, s * 0.76f), s * 0.025f, s * 0.025f, framePaint)
+            drawCircle(s * 0.33f, s * 0.84f, s * 0.065f, framePaint)
+            drawCircle(s * 0.67f, s * 0.84f, s * 0.065f, framePaint)
         }
         FrameStyle.CHEF_HAT -> {
-            drawCircle(s * 0.38f, s * 0.09f, s * 0.08f, strokePaint)
-            drawCircle(s * 0.50f, s * 0.06f, s * 0.09f, strokePaint)
-            drawCircle(s * 0.62f, s * 0.09f, s * 0.08f, strokePaint)
-            drawRoundRect(RectF(s * 0.18f, s * 0.12f, s * 0.82f, s * 0.94f), s * 0.04f, s * 0.04f, strokePaint)
-            drawRect(RectF(s * 0.18f, top, s * 0.82f, s * 0.94f), framePaint)
+            drawCircle(s * 0.37f, s * 0.18f, s * 0.075f, strokePaint)
+            drawCircle(s * 0.50f, s * 0.14f, s * 0.085f, strokePaint)
+            drawCircle(s * 0.63f, s * 0.18f, s * 0.075f, strokePaint)
+            drawRect(RectF(s * 0.28f, s * 0.23f, s * 0.72f, s * 0.31f), framePaint)
+            drawRoundRect(RectF(s * 0.20f, s * 0.31f, s * 0.80f, s * 0.93f), s * 0.04f, s * 0.04f, strokePaint)
+            drawRect(RectF(s * 0.20f, s * 0.80f, s * 0.80f, s * 0.93f), framePaint)
         }
         FrameStyle.NOTCH_BAR -> {
-            val tri = Path().apply { moveTo(s * 0.5f, top - fh * 0.06f); lineTo(s * 0.44f, top + fh * 0.14f); lineTo(s * 0.56f, top + fh * 0.14f); close() }
+            val tri = Path().apply { moveTo(s * 0.50f, s * 0.73f); lineTo(s * 0.44f, s * 0.78f); lineTo(s * 0.56f, s * 0.78f); close() }
             drawPath(tri, framePaint)
-            drawRoundRect(RectF(s * 0.12f, top + fh * 0.10f, s * 0.88f, top + fh * 0.90f), s * 0.03f, s * 0.03f, framePaint)
+            drawRoundRect(RectF(s * 0.13f, s * 0.78f, s * 0.87f, s * 0.93f), s * 0.03f, s * 0.03f, framePaint)
         }
     }
     drawFrameText(this, frame, geometry)
@@ -343,20 +350,26 @@ private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
 private fun drawFrameText(canvas: Canvas, frame: FrameConfig, geometry: QrGeometry) {
     val text = frame.text.trim()
     if (text.isBlank()) return
+    val slot = geometry.slot ?: QrGeometry.slotFor(frame.style)
+    val s = geometry.canvasSize
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = frame.textColor.toInt()
         textAlign = Paint.Align.CENTER
-        textSize = geometry.frameHeight * 0.40f
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        letterSpacing = 0.05f
+        textSize = s * slot.textSizeRatio
+        typeface = if (slot.italicSerif) {
+            Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC)
+        } else {
+            Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
+        letterSpacing = if (slot.italicSerif) 0.01f else 0.05f
     }
-    val maxWidth = geometry.canvasSize * 0.72f
+    val maxWidth = s * slot.textMaxWidth
     val measured = paint.measureText(text)
     if (measured > maxWidth && measured > 0f) {
         paint.textSize = paint.textSize * (maxWidth / measured)
     }
-    val y = geometry.frameTop + geometry.frameHeight / 2f - (paint.descent() + paint.ascent()) / 2f
-    canvas.drawText(text, geometry.canvasSize / 2f, y, paint)
+    val y = s * slot.textCenterY - (paint.descent() + paint.ascent()) / 2f
+    canvas.drawText(text, s / 2f, y, paint)
 }
 
 private fun Canvas.drawLogo(spec: QrDrawSpec, bounds: QrRect, padding: Float, bgColor: Int?) {

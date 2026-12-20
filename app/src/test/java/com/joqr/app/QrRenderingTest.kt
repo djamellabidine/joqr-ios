@@ -52,13 +52,43 @@ class QrRenderingTest {
         assertThat(plain.qrTop).isEqualTo(0f)
 
         val framed = QrGeometry(matrix.modules, matrix.dimension, 4, 1000f, true)
+        val slot = framed.slot!!
         assertThat(framed.frameHeight).isGreaterThan(0f)
-        assertThat(framed.qrTop).isGreaterThan(0f)
-        assertThat(framed.qrTop + framed.qrSize + framed.frameHeight).isWithin(0.01f).of(1000f)
-        assertThat(framed.qrLeft).isWithin(0.01f).of((1000f - framed.qrSize) / 2f)
+        assertThat(framed.qrTop).isAtLeast(slot.innerTop * 1000f - 0.01f)
+        assertThat(framed.qrTop + framed.qrSize).isAtMost(slot.innerBottom * 1000f + 0.01f)
+        assertThat(framed.qrLeft).isAtLeast(slot.innerLeft * 1000f - 0.01f)
+        assertThat(framed.qrLeft + framed.qrSize).isAtMost(slot.innerRight * 1000f + 0.01f)
         assertThat(framed.qrCenterX).isWithin(0.01f).of(500f)
         assertThat(framed.logoBounds(0.2f).centerX).isWithin(0.01f).of(500f)
-        assertThat(framed.frameTop).isWithin(0.01f).of(framed.qrTop + framed.qrSize)
+    }
+
+    @Test
+    fun all_17_frames_contain_centered_qr_with_margin() {
+        val matrix = generator("FrameBounds", ErrorCorrection.M)
+        val size = 1000f
+        listOf(1.0f, 0.80f, 0.65f).forEach { scale ->
+            FrameStyle.entries.forEach { style ->
+                val hasFrame = style != FrameStyle.NONE
+                val g = QrGeometry(
+                    matrix = matrix.modules,
+                    dimension = matrix.dimension,
+                    quietZone = 4,
+                    canvasSize = size,
+                    hasFrame = hasFrame,
+                    frameQrScale = scale,
+                    frameStyle = style
+                )
+                val slot = QrGeometry.slotFor(style)
+                assertThat(g.qrCenterX).isWithin(0.01f).of(size / 2f)
+                assertThat(g.qrLeft).isAtLeast(slot.innerLeft * size - 0.01f)
+                assertThat(g.qrLeft + g.qrSize).isAtMost(slot.innerRight * size + 0.01f)
+                assertThat(g.qrTop).isAtLeast(slot.innerTop * size - 0.01f)
+                assertThat(g.qrTop + g.qrSize).isAtMost(slot.innerBottom * size + 0.01f)
+                if (hasFrame) {
+                    assertThat((slot.innerLeft + slot.innerRight) / 2f).isWithin(0.001f).of(0.5f)
+                }
+            }
+        }
     }
 
     @Test
