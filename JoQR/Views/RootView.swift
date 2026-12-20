@@ -4,42 +4,54 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var store: JoQrStore
+    @State private var showWelcome = true
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            TabView(selection: $store.selectedTab) {
-                CreateView()
-                    .tabItem {
-                        Label(store.copy.create, systemImage: "qrcode")
+            if showWelcome {
+                WelcomeView {
+                    withAnimation(.easeInOut(duration: 0.28)) {
+                        showWelcome = false
                     }
-                    .tag(0)
+                }
+                .transition(.opacity)
+                .zIndex(10)
+            } else {
+                TabView(selection: $store.selectedTab) {
+                    CreateView()
+                        .tabItem {
+                            Label(store.copy.create, systemImage: "qrcode")
+                        }
+                        .tag(0)
 
-                TemplatesView()
-                    .tabItem {
-                        Label("Templates", systemImage: "sparkles")
-                    }
-                    .tag(4)
+                    TemplatesView()
+                        .tabItem {
+                            Label("Templates", systemImage: "sparkles")
+                        }
+                        .tag(4)
 
-                LibraryView()
-                    .tabItem {
-                        Label(store.copy.library, systemImage: "square.grid.2x2.fill")
-                    }
-                    .tag(1)
+                    LibraryView()
+                        .tabItem {
+                            Label(store.copy.library, systemImage: "square.grid.2x2.fill")
+                        }
+                        .tag(1)
 
-                ScannerView()
-                    .tabItem {
-                        Label(store.copy.scan, systemImage: "camera.viewfinder")
-                    }
-                    .tag(2)
+                    ScannerView()
+                        .tabItem {
+                            Label(store.copy.scan, systemImage: "camera.viewfinder")
+                        }
+                        .tag(2)
 
-                SettingsView()
-                    .tabItem {
-                        Label(store.copy.settings, systemImage: "gearshape.fill")
-                    }
-                    .tag(3)
+                    SettingsView()
+                        .tabItem {
+                            Label(store.copy.settings, systemImage: "gearshape.fill")
+                        }
+                        .tag(3)
+                }
+                .transition(.opacity)
             }
 
-            if let message = store.toastMessage {
+            if !showWelcome, let message = store.toastMessage {
                 Text(message)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white)

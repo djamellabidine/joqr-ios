@@ -66,18 +66,34 @@ struct QrCanvasView: View {
                 )
             }
 
-            var path = Path()
+            // Precompute active module mask once for O(1) neighbor lookups (faster .liquid rendering)
+            var activeMask = [Bool](repeating: false, count: dim * dim)
             for row in 0..<dim {
+                let rowOff = row * dim
+                let y = startY + CGFloat(row) * modSize
                 for col in 0..<dim {
                     guard matrix.isDataModule(col, row) else { continue }
+                    if let hole = logoHole {
+                        let cell = CGRect(x: startX + CGFloat(col) * modSize, y: y, width: modSize, height: modSize)
+                        if hole.intersects(cell) { continue }
+                    }
+                    activeMask[rowOff + col] = true
+                }
+            }
+
+            var path = Path()
+            for row in 0..<dim {
+                let rowOff = row * dim
+                let y = startY + CGFloat(row) * modSize
+                for col in 0..<dim {
+                    guard activeMask[rowOff + col] else { continue }
                     let cell = CGRect(
                         x: startX + CGFloat(col) * modSize,
-                        y: startY + CGFloat(row) * modSize,
+                        y: y,
                         width: modSize,
                         height: modSize
                     )
-                    if let hole = logoHole, hole.intersects(cell) { continue }
-                    addModule(to: &path, rect: cell, col: col, row: row)
+                    addModule(to: &path, rect: cell, col: col, row: row, dim: dim, activeMask: activeMask)
                 }
             }
             ctx.fill(path, with: shading)
@@ -143,7 +159,7 @@ struct QrCanvasView: View {
 
     // MARK: - Module Geometry
 
-    private func addModule(to path: inout Path, rect: CGRect, col: Int, row: Int) {
+    private func addModule(to path: inout Path, rect: CGRect, col: Int, row: Int, dim: Int, activeMask: [Bool]) {
         let w = rect.width
         let h = rect.height
         switch style.moduleShape {
@@ -169,10 +185,10 @@ struct QrCanvasView: View {
             path.addRoundedRect(in: inset, cornerSize: CGSize(width: w * 0.14, height: h * 0.14))
         case .liquid:
             let r = min(w, h) * 0.45
-            let right = matrix.isDataModule(col + 1, row)
-            let left = matrix.isDataModule(col - 1, row)
-            let down = matrix.isDataModule(col, row + 1)
-            let up = matrix.isDataModule(col, row - 1)
+            let right = col + 1 < dim && activeMask[row * dim + col + 1]
+            let left = col - 1 >= 0 && activeMask[row * dim + col - 1]
+            let down = row + 1 < dim && activeMask[(row + 1) * dim + col]
+            let up = row - 1 >= 0 && activeMask[(row - 1) * dim + col]
             path.addPath(perCornerRoundedRect(
                 in: rect.insetBy(dx: -0.05, dy: -0.05),
                 topLeft: (up || left) ? 0 : r,
