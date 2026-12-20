@@ -200,7 +200,7 @@ fun DrawScope.drawStyledQr(
             drawLogo(spec, logoBounds, scaledPadding, bgColor)
         }
         if (style.frame.style != FrameStyle.NONE) {
-            drawFrame(style.frame, geometry, textMeasurer)
+            drawFrame(style.frame, style.backgroundColor, geometry, textMeasurer)
         }
     }
 }
@@ -270,15 +270,17 @@ private fun leafRoundRect(rect: Rect, big: Float, small: Float): RoundRect = Rou
 
 private fun DrawScope.drawFrame(
     frame: FrameConfig,
+    canvasBackgroundColor: Long,
     geometry: QrGeometry,
     textMeasurer: TextMeasurer?
 ) {
     val slot = geometry.slot ?: QrGeometry.slotFor(frame.style)
     val bg = Color(frame.backgroundColor)
-    val accent = Color(frame.accentColor)
+    val accent = Color(QrGeometry.resolveFrameAccentColor(frame.accentColor, frame.backgroundColor))
     val s = geometry.canvasSize
     val sw = s * 0.020f
-    val fg = Color(frame.textColor)
+    val fg = Color(QrGeometry.resolveFrameTextColor(frame, canvasBackgroundColor))
+    val pillBadgeFg = Color(QrGeometry.highContrastColor(frame.backgroundColor))
     when (frame.style) {
         FrameStyle.NONE -> Unit
         FrameStyle.SIMPLE -> {
@@ -300,7 +302,7 @@ private fun DrawScope.drawFrame(
         FrameStyle.PILL_BADGE -> {
             drawRoundRect(bg, Offset(s * 0.15f, s * 0.06f), Size(s * 0.70f, s * 0.66f), CornerRadius(s * 0.04f), style = Stroke(sw))
             drawRoundRect(bg, Offset(s * 0.14f, s * 0.79f), Size(s * 0.72f, s * 0.14f), CornerRadius(s * 0.07f))
-            drawCircle(fg, radius = s * 0.042f, center = Offset(s * 0.22f, s * 0.86f))
+            drawCircle(pillBadgeFg, radius = s * 0.042f, center = Offset(s * 0.22f, s * 0.86f))
         }
         FrameStyle.ENVELOPE -> {
             val env = Path().apply {
@@ -403,7 +405,7 @@ private fun DrawScope.drawFrame(
     if (textMeasurer != null && text.isNotEmpty()) {
         val fontSizePx = s * slot.textSizeRatio
         val style = TextStyle(
-            color = Color(frame.textColor),
+            color = fg,
             fontSize = fontSizePx.toSp(),
             fontWeight = FontWeight.Bold,
             fontFamily = if (slot.italicSerif) FontFamily.Serif else FontFamily.SansSerif,

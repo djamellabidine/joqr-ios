@@ -157,7 +157,7 @@ fun Canvas.drawStyledQr(spec: QrDrawSpec, geometry: QrGeometry) {
     }
 
     if (style.frame.style != FrameStyle.NONE) {
-        drawFrame(style.frame, geometry)
+        drawFrame(style.frame, style.backgroundColor, geometry)
     }
 }
 
@@ -224,7 +224,7 @@ private fun leafRadii(big: Float, small: Float): FloatArray = floatArrayOf(
     small, small
 )
 
-private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
+private fun Canvas.drawFrame(frame: FrameConfig, canvasBackgroundColor: Long, geometry: QrGeometry) {
     val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frame.backgroundColor.toInt() }
     val s = geometry.canvasSize
     val sw = s * 0.020f
@@ -235,8 +235,12 @@ private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frame.accentColor.toInt() }
-    val fgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = frame.textColor.toInt() }
+    val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = QrGeometry.resolveFrameAccentColor(frame.accentColor, frame.backgroundColor).toInt()
+    }
+    val fgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = QrGeometry.highContrastColor(frame.backgroundColor).toInt()
+    }
     when (frame.style) {
         FrameStyle.NONE -> Unit
         FrameStyle.SIMPLE -> {
@@ -344,16 +348,17 @@ private fun Canvas.drawFrame(frame: FrameConfig, geometry: QrGeometry) {
             drawRoundRect(RectF(s * 0.13f, s * 0.78f, s * 0.87f, s * 0.93f), s * 0.03f, s * 0.03f, framePaint)
         }
     }
-    drawFrameText(this, frame, geometry)
+    drawFrameText(this, frame, canvasBackgroundColor, geometry)
 }
 
-private fun drawFrameText(canvas: Canvas, frame: FrameConfig, geometry: QrGeometry) {
+private fun drawFrameText(canvas: Canvas, frame: FrameConfig, canvasBackgroundColor: Long, geometry: QrGeometry) {
     val text = frame.text.trim()
     if (text.isBlank()) return
     val slot = geometry.slot ?: QrGeometry.slotFor(frame.style)
     val s = geometry.canvasSize
+    val resolvedTextColor = QrGeometry.resolveFrameTextColor(frame, canvasBackgroundColor)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = frame.textColor.toInt()
+        color = resolvedTextColor.toInt()
         textAlign = Paint.Align.CENTER
         textSize = s * slot.textSizeRatio
         typeface = if (slot.italicSerif) {

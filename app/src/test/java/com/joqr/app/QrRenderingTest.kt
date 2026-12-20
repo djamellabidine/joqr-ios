@@ -177,6 +177,27 @@ class QrRenderingTest {
     }
 
     @Test
+    fun frame_text_color_adapts_for_all_17_frames() {
+        val canvasBg = 0xFFFFFFFFL
+        val frameColors = listOf(0xFF000000L, 0xFFFFFFFFL, 0xFFFACC15L, 0xFF38BDF8L, 0xFF10B981L)
+        FrameStyle.entries.forEach { style ->
+            if (style == FrameStyle.NONE) return@forEach
+            val slot = QrGeometry.slotFor(style)
+            frameColors.forEach { frameBg ->
+                val cfg = com.joqr.app.domain.model.FrameConfig(
+                    style = style,
+                    text = "Scan me",
+                    textColor = 0xFFFFFFFFL,
+                    backgroundColor = frameBg
+                )
+                val resolved = QrGeometry.resolveFrameTextColor(cfg, canvasBg)
+                val referenceBg = if (slot.textOnSolidBar) frameBg else canvasBg
+                assertThat(QrGeometry.contrastRatio(resolved, referenceBg)).isAtLeast(2.2)
+            }
+        }
+    }
+
+    @Test
     fun gradient_types_expose_descriptive_text() {
         assertThat(com.joqr.app.domain.model.GradientType.entries.all { it.description.isNotBlank() }).isTrue()
     }

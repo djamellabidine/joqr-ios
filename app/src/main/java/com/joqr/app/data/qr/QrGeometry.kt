@@ -2,8 +2,11 @@
 
 package com.joqr.app.data.qr
 
+import com.joqr.app.domain.model.FrameConfig
 import com.joqr.app.domain.model.FrameStyle
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * Pure normalized (0..1) inner QR slot + CTA label slot for a frame style.
@@ -18,7 +21,8 @@ data class FrameSlot(
     val textCenterY: Float,
     val textMaxWidth: Float,
     val textSizeRatio: Float,
-    val italicSerif: Boolean = false
+    val italicSerif: Boolean = false,
+    val textOnSolidBar: Boolean = true
 ) {
     val innerWidth: Float get() = innerRight - innerLeft
     val innerHeight: Float get() = innerBottom - innerTop
@@ -117,11 +121,11 @@ data class QrGeometry(
             // QR card strictly above envelope V-flap (flap peaks at y=0.58)
             FrameStyle.ENVELOPE -> FrameSlot(0.24f, 0.07f, 0.76f, 0.55f, 0.80f, 0.62f, 0.066f)
             // Clean QR above serif script + curved underline
-            FrameStyle.SCRIPT_TEXT -> FrameSlot(0.19f, 0.06f, 0.81f, 0.68f, 0.80f, 0.74f, 0.095f, italicSerif = true)
+            FrameStyle.SCRIPT_TEXT -> FrameSlot(0.19f, 0.06f, 0.81f, 0.68f, 0.80f, 0.74f, 0.095f, italicSerif = true, textOnSolidBar = false)
             // Centered QR with curved arrow on left margin, script below
-            FrameStyle.CURVED_ARROW -> FrameSlot(0.21f, 0.06f, 0.79f, 0.68f, 0.82f, 0.72f, 0.088f, italicSerif = true)
+            FrameStyle.CURVED_ARROW -> FrameSlot(0.21f, 0.06f, 0.79f, 0.68f, 0.82f, 0.72f, 0.088f, italicSerif = true, textOnSolidBar = false)
             // Box x=0.15..0.85, y=0.06..0.76, plain bold text below
-            FrameStyle.PLAIN_BOTTOM -> FrameSlot(0.19f, 0.10f, 0.81f, 0.72f, 0.875f, 0.70f, 0.074f)
+            FrameStyle.PLAIN_BOTTOM -> FrameSlot(0.19f, 0.10f, 0.81f, 0.72f, 0.875f, 0.70f, 0.074f, textOnSolidBar = false)
             // Handle y=0.05..0.21; bag x=0.19..0.81, y=0.20..0.94, bar y=0.79..0.94
             FrameStyle.SHOPPING_BAG -> FrameSlot(0.23f, 0.24f, 0.77f, 0.75f, 0.865f, 0.54f, 0.060f)
             // Rays outside; box x=0.18..0.82, y=0.08..0.90, bar y=0.75..0.90
@@ -131,7 +135,7 @@ data class QrGeometry(
             // Bow y=0.07..0.20; ribbon y=0.21..0.35; box x=0.20..0.80, y=0.35..0.91
             FrameStyle.GIFT_BOX -> FrameSlot(0.24f, 0.39f, 0.76f, 0.87f, 0.28f, 0.60f, 0.060f)
             // Steam y=0.06..0.21; cup x=0.23..0.77, y=0.25..0.75; saucer y=0.75..0.81; label y=0.90
-            FrameStyle.COFFEE_CUP -> FrameSlot(0.27f, 0.29f, 0.73f, 0.71f, 0.90f, 0.66f, 0.070f)
+            FrameStyle.COFFEE_CUP -> FrameSlot(0.27f, 0.29f, 0.73f, 0.71f, 0.90f, 0.66f, 0.070f, textOnSolidBar = false)
             // Cargo box x=0.24..0.76, y=0.10..0.67, bar y=0.55..0.67; scooter wheels below
             FrameStyle.DELIVERY_SCOOTER -> FrameSlot(0.28f, 0.14f, 0.72f, 0.52f, 0.61f, 0.44f, 0.048f)
             // Chef hat y=0.06..0.31; box x=0.20..0.80, y=0.31..0.93, bar y=0.80..0.93
@@ -139,6 +143,56 @@ data class QrGeometry(
             // Clean QR above dark footer bar with upward notch
             FrameStyle.NOTCH_BAR -> FrameSlot(0.19f, 0.06f, 0.81f, 0.68f, 0.855f, 0.66f, 0.066f)
         }
+
+        /** WCAG relative luminance (0.0 = black, 1.0 = white) for an ARGB color. */
+        fun relativeLuminance(argb: Long): Double {
+            fun channel(shift: Int): Double {
+                val c = ((argb shr shift) and 0xFFL) / 255.0
+                return if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+            }
+            return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
+        }
+
+        /** WCAG contrast ratio between two ARGB colors (1.0 .. 21.0). */
+        fun contrastRatio(a: Long, b: Long): Double {
+            val l1 = relativeLuminance(a)
+            val l2 = relativeLuminance(b)
+            return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+        }
+
+        /** Returns crisp black or white depending on which contrasts more with [backgroundArgb]. */
+        fun highContrastColor(backgroundArgb: Long): Long {
+            val lum = relativeLuminance(backgroundArgb)
+            return if (lum > 0.42) 0xFF000000L else 0xFFFFFFFFL
+        }
+
+        /**
+         * Resolves the readable "SCAN ME" color for any frame:
+         * - Filled-bar frames use [FrameConfig.textColor] if readable against [FrameConfig.backgroundColor],
+         *   otherwise adapt to black or white.
+         * - Open-text frames (no bar behind text: SCRIPT_TEXT, CURVED_ARROW, PLAIN_BOTTOM, COFFEE_CUP)
+         *   use [FrameConfig.backgroundColor] if readable against [canvasBackgroundColor], otherwise adapt.
+         */
+        fun resolveFrameTextColor(frame: FrameConfig, canvasBackgroundColor: Long): Long {
+            val slot = slotFor(frame.style)
+            return if (slot.textOnSolidBar) {
+                if (contrastRatio(frame.textColor, frame.backgroundColor) >= 2.2) {
+                    frame.textColor
+                } else {
+                    highContrastColor(frame.backgroundColor)
+                }
+            } else {
+                if (contrastRatio(frame.backgroundColor, canvasBackgroundColor) >= 2.2) {
+                    frame.backgroundColor
+                } else {
+                    highContrastColor(canvasBackgroundColor)
+                }
+            }
+        }
+
+        /** Resolves a frame accent/badge detail color so it always stands out against [frameBackground]. */
+        fun resolveFrameAccentColor(frameAccent: Long, frameBackground: Long): Long =
+            if (contrastRatio(frameAccent, frameBackground) >= 1.8) frameAccent else highContrastColor(frameBackground)
     }
 }
 

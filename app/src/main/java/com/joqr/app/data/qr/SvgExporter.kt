@@ -161,13 +161,16 @@ class SvgExporter @Inject constructor(private val engine: QrRenderEngine) {
 
         if (style.frame.style != FrameStyle.NONE) {
             val slot = geometry.slot ?: QrGeometry.slotFor(style.frame.style)
+            val resolvedAccent = QrGeometry.resolveFrameAccentColor(style.frame.accentColor, style.frame.backgroundColor)
+            val resolvedText = QrGeometry.resolveFrameTextColor(style.frame, style.backgroundColor)
+            val pillDotColor = QrGeometry.highContrastColor(style.frame.backgroundColor)
             val fBg = hex(style.frame.backgroundColor)
             val fBgOp = alpha(style.frame.backgroundColor)
-            val fAc = hex(style.frame.accentColor)
-            val fAcOp = alpha(style.frame.accentColor)
+            val fAc = hex(resolvedAccent)
+            val fAcOp = alpha(resolvedAccent)
             val s = geometry.canvasSize
             val sw = fmt(s * 0.020f)
-            val fTx = hex(style.frame.textColor)
+            val fTx = hex(pillDotColor)
             when (style.frame.style) {
                 FrameStyle.NONE -> Unit
                 FrameStyle.SIMPLE -> out.append("""<rect x="${fmt(s * 0.14f)}" y="${fmt(s * 0.06f)}" width="${fmt(s * 0.72f)}" height="${fmt(s * 0.88f)}" rx="${fmt(s * 0.04f)}" fill="none" stroke="$fBg" stroke-opacity="$fBgOp" stroke-width="$sw"/><rect x="${fmt(s * 0.14f)}" y="${fmt(s * 0.78f)}" width="${fmt(s * 0.72f)}" height="${fmt(s * 0.16f)}" fill="$fBg" fill-opacity="$fBgOp"/>""")
@@ -191,7 +194,7 @@ class SvgExporter @Inject constructor(private val engine: QrRenderEngine) {
             if (frameText.isNotEmpty()) {
                 val fontFamily = if (slot.italicSerif) "Georgia, serif" else "'Plus Jakarta Sans', 'Inter', sans-serif"
                 val fontStyle = if (slot.italicSerif) """ font-style="italic"""" else ""
-                out.append("""<text x="${fmt(sizePx / 2f)}" y="${fmt(s * slot.textCenterY)}" fill="${hex(style.frame.textColor)}" fill-opacity="${alpha(style.frame.textColor)}" font-family="$fontFamily" font-size="${fmt(s * slot.textSizeRatio)}" font-weight="700"$fontStyle text-anchor="middle" dominant-baseline="central">${escapeXml(frameText)}</text>""")
+                out.append("""<text x="${fmt(sizePx / 2f)}" y="${fmt(s * slot.textCenterY)}" fill="${hex(resolvedText)}" fill-opacity="${alpha(resolvedText)}" font-family="$fontFamily" font-size="${fmt(s * slot.textSizeRatio)}" font-weight="700"$fontStyle text-anchor="middle" dominant-baseline="central">${escapeXml(frameText)}</text>""")
             }
         }
         out.append("</svg>")
