@@ -316,11 +316,68 @@ struct QrCanvasView: View {
         max(1, min(boxW, boxH) * padRatio * qrScale)
     }
 
+    /// Parses an ARGB/RGB hex string into (r, g, b) in 0...1.
+    private func rgbComponents(from hex: String) -> (Double, Double, Double) {
+        let clean = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var value: UInt64 = 0
+        Scanner(string: clean).scanHexInt64(&value)
+        if clean.count == 8 {
+            return (
+                Double((value >> 16) & 0xFF) / 255.0,
+                Double((value >> 8) & 0xFF) / 255.0,
+                Double(value & 0xFF) / 255.0
+            )
+        }
+        return (
+            Double((value >> 16) & 0xFF) / 255.0,
+            Double((value >> 8) & 0xFF) / 255.0,
+            Double(value & 0xFF) / 255.0
+        )
+    }
+
+    private func relativeLuminance(hex: String) -> Double {
+        let (r, g, b) = rgbComponents(from: hex)
+        func chan(_ c: Double) -> Double { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b)
+    }
+
+    private func contrastRatio(_ hexA: String, _ hexB: String) -> Double {
+        let l1 = relativeLuminance(hex: hexA)
+        let l2 = relativeLuminance(hex: hexB)
+        return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+    }
+
+    private func highContrastHex(for backgroundHex: String) -> String {
+        relativeLuminance(hex: backgroundHex) > 0.42 ? "#FF000000" : "#FFFFFFFF"
+    }
+
+    private func resolvedBarTextColor(textHex: String, framePrimaryHex: String) -> Color {
+        contrastRatio(textHex, framePrimaryHex) >= 2.2
+            ? Color(argbHex: textHex)
+            : Color(argbHex: highContrastHex(for: framePrimaryHex))
+    }
+
+    private func resolvedOpenTextColor(framePrimaryHex: String, canvasBgHex: String) -> Color {
+        contrastRatio(framePrimaryHex, canvasBgHex) >= 2.2
+            ? Color(argbHex: framePrimaryHex)
+            : Color(argbHex: highContrastHex(for: canvasBgHex))
+    }
+
+    private func resolvedAccentColor(accentHex: String, framePrimaryHex: String) -> Color {
+        contrastRatio(accentHex, framePrimaryHex) >= 1.8
+            ? Color(argbHex: accentHex)
+            : Color(argbHex: highContrastHex(for: framePrimaryHex))
+    }
+
     @ViewBuilder
     private func framedContent(frame: FrameStyle) -> some View {
         let primary = Color(argbHex: style.framePrimaryHex)
-        let accent = Color(argbHex: style.frameAccentHex)
-        let textCol = Color(argbHex: style.frameTextHex)
+        let accent = resolvedAccentColor(accentHex: style.frameAccentHex, framePrimaryHex: style.framePrimaryHex)
+        let textCol = resolvedBarTextColor(textHex: style.frameTextHex, framePrimaryHex: style.framePrimaryHex)
+        let openTextCol = resolvedOpenTextColor(framePrimaryHex: style.framePrimaryHex, canvasBgHex: style.backgroundHex)
+        let badgeCircleHex = highContrastHex(for: style.framePrimaryHex)
+        let badgeCircleCol = Color(argbHex: badgeCircleHex)
+        let badgeIconCol = Color(argbHex: highContrastHex(for: badgeCircleHex))
         let bgCol = Color(argbHex: style.backgroundHex)
         let cta = style.frameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "SCAN ME" : style.frameText
         let qrScale = CGFloat(min(max(style.frameQrScale, 0.55), 1.0))
@@ -415,9 +472,9 @@ struct QrCanvasView: View {
                             .frame(width: boxW, height: boxH)
                         HStack(spacing: w * 0.028) {
                             Circle()
-                                .fill(Color.white)
+                                .fill(badgeCircleCol)
                                 .frame(width: h * 0.06, height: h * 0.06)
-                                .overlay(Image(systemName: "qrcode").font(.system(size: h * 0.032, weight: .bold)).foregroundStyle(primary))
+                                .overlay(Image(systemName: "qrcode").font(.system(size: h * 0.032, weight: .bold)).foregroundStyle(badgeIconCol))
                             Text(cta)
                                 .font(.system(size: max(9, w * 0.056), weight: .heavy, design: .rounded))
                                 .foregroundStyle(textCol)
@@ -466,7 +523,7 @@ struct QrCanvasView: View {
                             Text(cta)
                                 .font(.system(size: max(13, w * 0.105), weight: .bold, design: .serif))
                                 .italic()
-                                .foregroundStyle(primary)
+                                .foregroundStyle(openTextCol)
                                 .lineLimit(1).minimumScaleFactor(0.45)
                             ScriptUnderline()
                                 .stroke(primary, style: StrokeStyle(lineWidth: max(2, w * 0.014), lineCap: .round))
@@ -490,7 +547,7 @@ struct QrCanvasView: View {
                         Text(cta)
                             .font(.system(size: max(12, w * 0.095), weight: .bold, design: .serif))
                             .italic()
-                            .foregroundStyle(primary)
+                            .foregroundStyle(openTextCol)
                             .lineLimit(1).minimumScaleFactor(0.45)
                     }
 
@@ -507,7 +564,7 @@ struct QrCanvasView: View {
                         Text(cta)
                             .font(.system(size: max(11, w * 0.082), weight: .heavy, design: .rounded))
                             .tracking(1.1)
-                            .foregroundStyle(primary)
+                            .foregroundStyle(openTextCol)
                             .lineLimit(1).minimumScaleFactor(0.45)
                     }
 
@@ -649,7 +706,7 @@ struct QrCanvasView: View {
                         Capsule().fill(primary).frame(width: w * 0.68, height: max(4, h * 0.025))
                         Text(cta)
                             .font(.system(size: max(10, w * 0.072), weight: .heavy, design: .rounded))
-                            .foregroundStyle(primary)
+                            .foregroundStyle(openTextCol)
                             .lineLimit(1).minimumScaleFactor(0.45)
                     }
 
