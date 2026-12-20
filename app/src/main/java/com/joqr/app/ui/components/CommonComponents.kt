@@ -76,17 +76,17 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.35f
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDark) GlassDark else Color.White,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = if (isDark) 0.16f else 0.10f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (elevated) 4.dp else 0.dp),
-        content = content
-    )
+        color = if (isDark) GlassDark else Color.White,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = if (isDark) 0.16f else 0.08f)),
+        tonalElevation = 0.dp,
+        shadowElevation = if (elevated) 3.dp else 0.dp
+    ) {
+        Column(content = content)
+    }
 }
 
 private fun Color.luminance(): Float = (0.299f * red + 0.587f * green + 0.114f * blue)

@@ -30,5 +30,5 @@ val SurfaceDark = Color(0xFF0C0F17)
 val SurfaceVariantDark = Color(0xFF1E2436)
 val OutlineDark = Color(0xFF8B93A7)
 
-val GlassLight = Color(0xCCFFFFFF)
+val GlassLight = Color(0xFFFFFFFF)
 val GlassDark = Color(0xCC141927)

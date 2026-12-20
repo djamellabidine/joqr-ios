@@ -321,7 +321,8 @@ private fun PinnedPreviewCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = if (isLight) Color.White else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-        shadowElevation = if (state.style.elevatedPreview) 4.dp else 0.dp
+        tonalElevation = 0.dp,
+        shadowElevation = if (state.style.elevatedPreview) 3.dp else 0.dp
     ) {
         Box(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
