@@ -31,29 +31,77 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+      - name: Check release signing secrets
+        id: signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          K_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$K_ALIAS" ] && [ -n "$K_PASS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/joqr-release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/joqr-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets not set — building unsigned/debug fallback APK."
+          fi
 
-      - name: Rename APK for release
-        run: cp app/build/outputs/apk/debug/app-debug.apk JoQR-Android-v1.0.0.apk
+      - name: Build Signed Release APK & AAB (Google Play ready)
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease :app:bundleRelease
+          cp app/build/outputs/apk/release/app-release.apk JoQR-Android-v1.0.0.apk
+          cp app/build/outputs/bundle/release/app-release.aab JoQR-Android-v1.0.0.aab
+
+      - name: Build Debug APK (fallback until signing secrets are added)
+        if: steps.signing.outputs.enabled != 'true'
+        run: |
+          ./gradlew :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk JoQR-Android-v1.0.0.apk
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/joqr-release.jks"
 
       - name: Upload JoQR APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: JoQR-Android-v1.0.0
-          path: JoQR-Android-v1.0.0.apk
+          path: |
+            JoQR-Android-v1.0.0.apk
+            JoQR-Android-v1.0.0.aab
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Publish permanent GitHub Release (android-v1.0.0)
+        if: steps.signing.outputs.enabled == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.0
+          name: JoQR Android v1.0.0
+          body: |
+            Latest **JoQR for Android** **release-signed** APK & Google Play App Bundle (`.aab`).
+            - Signed with permanent release keystore via GitHub Secrets
+            - Ready for Google Play Console upload and Play Protect review
+          files: |
+            JoQR-Android-v1.0.0.apk
+            JoQR-Android-v1.0.0.aab
+          make_latest: "false"
+
+      - name: Publish permanent GitHub Release (android-v1.0.0 fallback)
+        if: steps.signing.outputs.enabled != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v1.0.0
           name: JoQR Android v1.0.0
           body: |
             Latest **JoQR for Android** APK built automatically via GitHub Actions.
-            - Default QR shape & eyes: Square
-            - Default QR & frame color: Black (Green accent, White text)
-            - 17 centered illustrated frames, no Frame Examples
-            - Hardened AndroidManifest (allowBackup=false, usesCleartextTraffic=false)
+            - Add `ANDROID_KEYSTORE_*` GitHub Secrets to automatically switch to release-signed APK & AAB.
           files: JoQR-Android-v1.0.0.apk
           make_latest: "false"
