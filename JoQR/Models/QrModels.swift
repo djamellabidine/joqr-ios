@@ -463,28 +463,6 @@ struct DuotonePalette: Identifiable {
     ]
 }
 
-struct FrameExample: Identifiable {
-    let id: String
-    let title: String
-    let subtitle: String
-    let style: FrameStyle
-    let text: String
-    let primaryHex: String
-    let accentHex: String
-    let textHex: String
-
-    static let all: [FrameExample] = [
-        .init(id: "cafe_cup", title: "Coffee Menu", subtitle: "Espresso · Cup", style: .coffeeCup, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF10B981", textHex: "#FF0F172A"),
-        .init(id: "chef_menu", title: "Restaurant", subtitle: "Chef Hat · Menu", style: .chefHat, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FFF59E0B", textHex: "#FFFFFFFF"),
-        .init(id: "takeaway", title: "Order Food", subtitle: "Takeaway · Bag", style: .takeawayBag, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF059669", textHex: "#FFFFFFFF"),
-        .init(id: "delivery", title: "Delivery", subtitle: "Scooter · Express", style: .deliveryScooter, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF4F46E5", textHex: "#FFFFFFFF"),
-        .init(id: "shop_bag", title: "Retail Bag", subtitle: "Tote · Store", style: .shoppingBag, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF0891B2", textHex: "#FFFFFFFF"),
-        .init(id: "gift_bow", title: "Gift Card", subtitle: "Ribbon · Bow", style: .giftBox, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FFE11D48", textHex: "#FFFFFFFF"),
-        .init(id: "mail_env", title: "Contact Mail", subtitle: "Open Envelope", style: .envelope, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF2563EB", textHex: "#FFFFFFFF"),
-        .init(id: "action_qr", title: "Scan Fast", subtitle: "Speed Lines", style: .speedLines, text: "SCAN ME", primaryHex: "#FF0F172A", accentHex: "#FF10B981", textHex: "#FFFFFFFF")
-    ]
-}
-
 struct LogoPreset: Identifiable {
     let id: String
     let label: String
