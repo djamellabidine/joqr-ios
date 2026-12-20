@@ -219,7 +219,11 @@ struct CreateView: View {
                 .padding(18)
                 .background(
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(Color(.secondarySystemGroupedBackground))
+                        .fill(store.appearance == .amoled ? Color(white: 0.06) : Color(.systemBackground))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                        )
                 )
 
                 HStack(spacing: 12) {
@@ -275,9 +279,17 @@ struct CreateView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Text content").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 TextEditor(text: $store.fields.text)
+                    .scrollContentBackground(.hidden)
                     .frame(minHeight: 110)
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(Color(.tertiarySystemGroupedBackground)))
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(store.appearance == .amoled ? Color(white: 0.08) : Color(.systemBackground))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                            )
+                    )
             }
         case .wifi:
             labeledField("Network Name (SSID)", placeholder: "MyWiFi", text: $store.fields.wifiSsid)
@@ -336,7 +348,11 @@ struct CreateView: View {
                 .padding(.vertical, 11)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color(.tertiarySystemGroupedBackground))
+                        .fill(store.appearance == .amoled ? Color(white: 0.08) : Color(.systemBackground))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                        )
                 )
         }
     }
@@ -362,8 +378,8 @@ struct CreateView: View {
                         .padding(store.style.elevatedCardPreview ? 12 : 0)
                         .background(
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .fill(store.style.elevatedCardPreview ? Color(.secondarySystemGroupedBackground) : Color.clear)
-                                .shadow(color: store.style.elevatedCardPreview ? Color.black.opacity(0.08) : .clear, radius: 12, y: 6)
+                                .fill(store.style.elevatedCardPreview ? (store.appearance == .amoled ? Color.black : Color(.systemBackground)) : Color.clear)
+                                .shadow(color: store.style.elevatedCardPreview ? Color.black.opacity(0.06) : .clear, radius: 10, y: 4)
                         )
                         .padding(.vertical, 10)
                         .padding(.horizontal, 24)
@@ -377,9 +393,9 @@ struct CreateView: View {
                         .padding(.bottom, 8)
 
                     Divider()
-                        .opacity(0.6)
+                        .opacity(0.5)
                 }
-                .background(store.appearance == .amoled ? Color.black : Color(.systemGroupedBackground))
+                .background(store.appearance == .amoled ? Color.black : Color(.systemBackground))
                 .zIndex(2)
 
                 ScrollView {
