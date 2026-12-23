@@ -9,9 +9,9 @@ Cross-platform QR code generator, design studio, scanner, and library for **iOS*
 
 | Platform | Branch / Source | Live / Release |
 | --- | --- | --- |
-| **Download Portal & iOS Web App** | [`web`](https://github.com/djamellabidineofficial-hub/joqr-ios/tree/web) | [joqr-app.vercel.app](https://joqr-app.vercel.app/) |
-| **Android App (Kotlin / Jetpack Compose)** | [`android`](https://github.com/djamellabidineofficial-hub/joqr-ios/tree/android) | [Android v1.0.0 APK](https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/android-v1.0.0/JoQR-Android-v1.0.0.apk) |
-| **iOS App (SwiftUI, iOS 16+)** | [`main`](https://github.com/djamellabidineofficial-hub/joqr-ios/tree/main) | [iOS v1.0.0 IPA (unsigned)](https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/v1.0.0/JoQR-iOS-unsigned.ipa) · [Simulator ZIP](https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/v1.0.0/JoQR-iOS-Simulator.zip) |
+| **Download Portal & iOS Web App** | [`web`](https://github.com/djamellabidine/joqr-ios/tree/web) | [joqr-app.vercel.app](https://joqr-app.vercel.app/) |
+| **Android App (Kotlin / Jetpack Compose)** | [`android`](https://github.com/djamellabidine/joqr-ios/tree/android) | [Android v1.0.0 APK](https://github.com/djamellabidine/joqr-ios/releases/download/android-v1.0.0/JoQR-Android-v1.0.0.apk) |
+| **iOS App (SwiftUI, iOS 16+)** | [`main`](https://github.com/djamellabidine/joqr-ios/tree/main) | [iOS v1.0.0 IPA (unsigned)](https://github.com/djamellabidine/joqr-ios/releases/download/v1.0.0/JoQR-iOS-unsigned.ipa) · [Simulator ZIP](https://github.com/djamellabidine/joqr-ios/releases/download/v1.0.0/JoQR-iOS-Simulator.zip) |
 
 ## Core Features
 
