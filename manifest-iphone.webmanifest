@@ -1,0 +1,16 @@
+{
+  "name": "JoQR — iPhone Edition",
+  "short_name": "JoQR",
+  "description": "Next-generation QR code generator, design studio, and scanner by Djamel Labidine (iOS Cupertino Edition).",
+  "start_url": "/iphone/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#041110",
+  "theme_color": "#041110",
+  "icons": [
+    { "src": "/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

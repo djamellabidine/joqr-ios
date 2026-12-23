@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JoQR — Design. Scan. Share.</title>
+  <meta name="description" content="JoQR is a next-generation QR code generator, design studio, and scanner. Create branded QR codes with gradients, frames, and logos — Android & iPhone editions." />
+  <meta name="theme-color" content="#041110" />
+  <link rel="icon" type="image/svg+xml" href="./icons/joqr-icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="./styles.css?v=28" />
+</head>
+<body data-page="portal">
+  <div class="portal-bg" aria-hidden="true">
+    <span class="portal-orb portal-orb-1"></span>
+    <span class="portal-orb portal-orb-2"></span>
+    <span class="portal-orb portal-orb-3"></span>
+  </div>
+
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <a class="brand" aria-label="JoQR home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        </span>
+        <span class="brand-word">JoQR</span>
+      </a>
+      <div class="header-actions">
+        <a href="#download" class="btn btn-outline">Download</a>
+        <button class="btn btn-ghost theme-toggle" id="btnThemeToggle" aria-label="Toggle theme">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dl-stage" role="main">
+
+    <!-- Hero -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="hero-kicker">One QR studio — two native editions</span>
+          <h1 id="heroTitle">Design.<br/>Scan.<br/>Share.</h1>
+          <p class="hero-lead">Create branded QR codes with gradients, module shapes, finder eyes, center logos, and 17 CTA frames. Everything stays private on your device.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-xl" href="https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/android-v1.0.0/JoQR-Android-v1.0.0.apk">Download Android</a>
+            <a class="btn btn-xl" href="/iphone/">Open iPhone Edition</a>
+          </div>
+          <div class="hero-chip">
+            <span class="chip-dot"></span>
+            <span class="chip-text">100% client-side · No tracking · No account required</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <div class="hero-glow hero-glow-a"></div>
+            <canvas id="heroQrCanvas" width="420" height="420"></canvas>
+            <div class="hero-glow hero-glow-b"></div>
+            <div class="hero-badge">
+              <span class="badge-icon">↗</span>
+              <span class="badge-text">Scan to open JoQR</span>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><span class="stat-num">17+</span><span class="stat-lbl">module &amp; eye styles</span></div>
+            <div class="stat"><span class="stat-num">9</span><span class="stat-lbl">content types</span></div>
+            <div class="stat"><span class="stat-num">5</span><span class="stat-lbl">languages</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features" aria-labelledby="featuresTitle">
+      <div class="section-head">
+        <h2 id="featuresTitle">Everything you need in a QR studio</h2>
+        <p class="section-sub">From simple links to branded campaigns — design it once, use it everywhere.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-shape">▢</div>
+          <h3>Module shapes</h3>
+          <p>Square, rounded, dots, liquid, diamond, classy, micro dots — match your brand geometry.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-color">🎨</div>
+          <h3>Colors & gradients</h3>
+          <p>Solid, linear, radial, sweep gradients with 3-stop blends and custom module/background colors.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-frame">🖼️</div>
+          <h3>CTA frames</h3>
+          <p>17 illustrated frames with adaptive WCAG-safe text — shopping bag, coffee cup, gift box, and more.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-logo">🖼️</div>
+          <h3>Center logos</h3>
+          <p>Upload your own logo or pick a built-in preset. Auto-upgrades error correction so it still scans.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-content">📋</div>
+          <h3>Nine content types</h3>
+          <p>URL, text, Wi-Fi, vCard contact, email, phone, SMS, geo location, and calendar event.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-scan">📷</div>
+          <h3>Camera scanner</h3>
+          <p>Live camera scanning with gallery photo import, scan history, and one-tap “Create from scan.”</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-export">⬇️</div>
+          <h3>Export & share</h3>
+          <p>PNG, JPG, SVG, vector PDF up to 4096 px, clipboard copy, share sheet, and CSV→ZIP batch export.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-private">🔒</div>
+          <h3>Private by design</h3>
+          <p>All generation happens on your device. Nothing is uploaded, stored, or tracked.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon feat-icon-lang">🌐</div>
+          <h3>Multilingual</h3>
+          <p>English, Arabic (RTL), Spanish, French, and German — full right-to-left support.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Editions -->
+    <section class="editions" id="editions" aria-labelledby="editionsTitle">
+      <div class="section-head">
+        <h2 id="editionsTitle">Two native phone editions</h2>
+        <p class="section-sub">Pick your phone — or use both. Same QR engine, platform-native look.</p>
+      </div>
+      <div class="edition-grid">
+        <article class="edition-card edition-android">
+          <div class="edition-badge">Android</div>
+          <div class="edition-mark">
+            <img src="./icons/icon-192.png" alt="JoQR Android" class="edition-logo" />
+          </div>
+          <h3>Android Edition</h3>
+          <p>Material You design with Jetpack Compose. Two-pane studio on tablets, edge-to-edge, dynamic color theming, and a release-signed APK for Play Store distribution.</p>
+          <ul class="edition-list">
+            <li>• Material 3 dynamic color (light/dark/AMOLED)</li>
+            <li>• Room library · CSV batch → ZIP export</li>
+            <li>• CameraX + ML Kit barcode scanner</li>
+            <li>• PNG / JPG / SVG / PDF export up to 4096 px</li>
+          </ul>
+          <a class="btn btn-primary" href="https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/android-v1.0.0/JoQR-Android-v1.0.0.apk">Download APK (12.4 MB)</a>
+        </article>
+        <article class="edition-card edition-iphone">
+          <div class="edition-badge">iPhone</div>
+          <div class="edition-mark">
+            <img src="./icons/apple-touch-icon.png" alt="JoQR iPhone" class="edition-logo" />
+          </div>
+          <h3>iPhone Edition</h3>
+          <p>iOS-style SwiftUI app. Install directly to your Home Screen via Safari with no profile warning — full screen, app icon, and native gestures.</p>
+          <ul class="edition-list">
+            <li>• Cupertino design · SF Symbols navigation</li>
+            <li>• Safari “Add to Home Screen” install</li>
+            <li>• Same 17 frames, gradients & logo studio</li>
+            <li>• Gallery photo & camera QR scanning</li>
+          </ul>
+          <a class="btn btn-iphone" href="/iphone/">Open in Safari → Add to Home Screen</a>
+        </article>
+      </div>
+      <div class="edition-note">
+        <span class="note-dot"></span>
+        <span class="note-text">Prefer the source? <a href="https://github.com/djamellabidineofficial-hub/joqr-ios" target="_blank" rel="noopener">View on GitHub</a> · <a href="https://github.com/djamellabidineofficial-hub/joqr-ios/releases/download/android-v1.0.0/JoQR-Android-v1.0.0.apk">Direct APK download</a></span>
+      </div>
+    </section>
+
+    <!-- Preview carousel / live studio teaser -->
+    <section class="studio-teaser" aria-label="Live design preview">
+      <div class="studio-head">
+        <h2>Live design preview</h2>
+        <p class="studio-sub">See your QR adapt as you change shapes, colors, and frames — in real time, on device.</p>
+      </div>
+      <div class="studio-wrap">
+        <div class="studio-pane">
+          <canvas id="teaserCanvasA" width="320" height="320"></canvas>
+        </div>
+        <div class="studio-pane studio-pane-alt">
+          <canvas id="teaserCanvasB" width="320" height="320"></canvas>
+        </div>
+        <div class="studio-pane">
+          <canvas id="teaserCanvasC" width="320" height="320"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          </span>
+          <span class="brand-word">JoQR</span>
+        </div>
+        <p class="footer-copy">Created by <strong>Djamel Labidine</strong>. Copyright © 2026. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="#download">Download</a>
+          <a href="/iphone/">iPhone Edition</a>
+          <a href="https://github.com/djamellabidineofficial-hub/joqr-ios" target="_blank" rel="noopener">GitHub</a>
+          <a href="#privacy">Privacy</a>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Theme persistence
+      const STORAGE_KEY = "joqr_portal_theme";
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let isDark = saved ? saved === "dark" : prefersDark;
+      document.body.classList.toggle("theme-dark", isDark);
+      document.body.classList.toggle("theme-light", !isDark);
+
+      const themeToggle = document.getElementById("btnThemeToggle");
+      if (themeToggle) {
+        themeToggle.textContent = isDark ? "☀️" : "🌓";
+        themeToggle.onclick = () => {
+          isDark = !isDark;
+          document.body.classList.toggle("theme-dark", isDark);
+          document.body.classList.toggle("theme-light", !isDark);
+          localStorage.setItem(STORAGE_KEY, isDark ? "dark" : "light");
+          themeToggle.textContent = isDark ? "☀️" : "🌓";
+          drawTeasers();
+        };
+      }
+
+      // Minimal QR encode (subset of qr-core) for portal hero/teaser previews
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      function rsGenPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) { next[j] ^= p[j]; next[j + 1] ^= gfMul(p[j], EXP[i]); }
+          p = next;
+        }
+        return p;
+      }
+      function rsEncode(data, ecCount) {
+        const gen = rsGenPoly(ecCount), res = new Uint8Array(data.length + ecCount);
+        res.set(data, 0);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+        }
+        return res.slice(data.length);
+      }
+      const SPECS = {
+        1: { L: [19, 7, 1, 19, 0, 0], M: [16, 10, 1, 16, 0, 0], Q: [13, 13, 1, 13, 0, 0], H: [9, 17, 1, 9, 0, 0] },
+        2: { L: [34, 10, 1, 34, 0, 0], M: [28, 16, 1, 28, 0, 0], Q: [22, 22, 1, 22, 0, 0], H: [16, 28, 1, 16, 0, 0] },
+        3: { L: [55, 15, 1, 55, 0, 0], M: [44, 26, 1, 44, 0, 0], Q: [34, 18, 2, 17, 0, 0], H: [26, 22, 2, 13, 0, 0] },
+        4: { L: [80, 20, 1, 80, 0, 0], M: [64, 18, 2, 32, 0, 0], Q: [48, 26, 2, 24, 0, 0], H: [36, 16, 4, 9, 0, 0] },
+        5: { L: [108, 26, 1, 108, 0, 0], M: [86, 24, 2, 43, 0, 0], Q: [62, 18, 2, 15, 2, 16], H: [46, 22, 2, 11, 2, 12] },
+        6: { L: [136, 18, 2, 68, 0, 0], M: [108, 16, 4, 27, 0, 0], Q: [76, 24, 4, 19, 0, 0], H: [60, 28, 4, 15, 0, 0] }
+      };
+      const ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34] };
+      const EC_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+      function formatBits(ecLevel, mask) {
+        const d = (EC_BITS[ecLevel] << 3) | mask;
+        let v = d << 10;
+        for (let i = 14; i >= 10; i--) if ((v >> i) & 1) v ^= 0x537 << (i - 10);
+        return ((d << 10) | v) ^ 0x5412;
+      }
+      function encodeQR(text, ecLevel) {
+        const bytes = new TextEncoder().encode(text || "https://joqr.app");
+        let version = 6;
+        for (let v = 1; v <= 6; v++) {
+          if (bytes.length + 2 <= SPECS[v][ecLevel][0]) { version = v; break; }
+        }
+        const [totalData, ecPerBlock, g1C, g1D, g2C, g2D] = SPECS[version][ecLevel];
+        const payload = bytes.slice(0, totalData - 2);
+        const bits = [];
+        const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        for (const b of payload) pushBits(b, 8);
+        const totalBits = totalData * 8;
+        pushBits(0, Math.min(4, totalBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        for (let p = 0; bits.length < totalBits; p++) pushBits(p % 2 === 0 ? 0xEC : 0x11, 8);
+        const dataCw = new Uint8Array(totalData);
+        for (let i = 0; i < totalData; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+          dataCw[i] = v;
+        }
+        const dataBlocks = [], ecBlocks = [];
+        let offset = 0;
+        for (let i = 0; i < g1C; i++) { const blk = dataCw.slice(offset, offset + g1D); dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecPerBlock)); offset += g1D; }
+        for (let i = 0; i < g2C; i++) { const blk = dataCw.slice(offset, offset + g2D); dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecPerBlock)); offset += g2D; }
+        const finalCw = [];
+        for (let i = 0; i < Math.max(g1D, g2D); i++) for (const b of dataBlocks) if (i < b.length) finalCw.push(b[i]);
+        for (let i = 0; i < ecPerBlock; i++) for (const b of ecBlocks) finalCw.push(b[i]);
+        const n = 17 + 4 * version;
+        const grid = Array.from({ length: n }, () => Array(n).fill(null));
+        const fixed = Array.from({ length: n }, () => Array(n).fill(false));
+        const setMod = (r, c, val) => { if (r >= 0 && r < n && c >= 0 && c < n) { grid[r][c] = val; fixed[r][c] = true; } };
+        const placeFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r < 0 || r >= n || c < 0 || c >= n) continue;
+            const inO = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            setMod(r, c, inO && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+          }
+        };
+        placeFinder(0, 0); placeFinder(0, n - 7); placeFinder(n - 7, 0);
+        for (const r of ALIGN[version]) for (const c of ALIGN[version]) {
+          if (fixed[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setMod(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+        for (let i = 8; i < n - 8; i++) { if (!fixed[6][i]) setMod(6, i, i % 2 === 0); if (!fixed[i][6]) setMod(i, 6, i % 2 === 0); }
+        setMod(n - 8, 8, true);
+        for (let i = 0; i < 9; i++) { if (!fixed[8][i]) setMod(8, i, false); if (!fixed[i][8]) setMod(i, 8, false); }
+        for (let i = 0; i < 8; i++) { if (!fixed[8][n - 1 - i]) setMod(8, n - 1 - i, false); if (!fixed[n - 1 - i][8]) setMod(n - 1 - i, 8, false); }
+        const allBits = [];
+        for (const cw of finalCw) for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+        let bitIdx = 0, up = true;
+        for (let col = n - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < n; step++) {
+            const row = up ? (n - 1 - step) : step;
+            for (const dc of [0, -1]) {
+              const c = col + dc;
+              if (!fixed[row][c]) grid[row][c] = bitIdx < allBits.length ? allBits[bitIdx++] === 1 : false;
+            }
+          }
+          up = !up;
+        }
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0, (r, c) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0, (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+        ];
+        let bestGrid = null, bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const g = grid.map(row => row.slice()), fn = maskFns[m];
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!fixed[r][c] && fn(r, c)) g[r][c] = !g[r][c];
+          const fmt = formatBits("H", m);
+          for (let i = 0; i < 15; i++) {
+            const bit = ((fmt >> i) & 1) === 1;
+            if (i < 6) g[i][8] = bit; else if (i < 8) g[i + 1][8] = bit; else g[8][14 - i + (i === 8 ? 1 : 0)] = bit;
+            if (i < 8) g[8][n - 1 - i] = bit; else g[n - 15 + i][8] = bit;
+          }
+          let darkCount = 0, score = 0;
+          for (let r = 0; r < n; r++) {
+            let run = 1;
+            for (let c = 0; c < n; c++) {
+              if (g[r][c]) darkCount++;
+              if (c > 0 && g[r][c] === g[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; } else run = 1;
+            }
+          }
+          score += Math.floor(Math.abs((darkCount * 100) / (n * n) - 50) / 5) * 10;
+          if (score < bestScore) { bestScore = score; bestGrid = g; }
+        }
+        const flat = new Array(n * n);
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) flat[r * n + c] = bestGrid[r][c];
+        return { dimension: n, modules: flat };
+      }
+
+      function drawQR(canvas, fg = "#0F172A", bg = "#FFFFFF") {
+        const ctx = canvas.getContext("2d"), size = canvas.width;
+        ctx.clearRect(0, 0, size, size);
+        const qr = encodeQR(canvas.dataset.payload || "https://joqr.app", "H"), n = qr.dimension;
+        const s = size / (n + 8);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = fg;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (!qr.modules[r * n + c]) continue;
+            const left = (c + 4) * s, top = (r + 4) * s;
+            ctx.fillRect(left, top, s, s);
+          }
+        }
+      }
+
+      function drawTeasers() {
+        const hero = document.getElementById("heroQrCanvas");
+        if (hero) drawQR(hero, "#10B981", "#FFFFFF");
+        for (const id of ["teaserCanvasA", "teaserCanvasB", "teaserCanvasC"]) {
+          const c = document.getElementById(id);
+          if (!c) continue;
+          const themes = [
+            ["#0F172A", "#FFFFFF"],
+            ["#4F46E5", "#FFFFFF"],
+            ["#065F46", "#ECFDF5"]
+          ];
+          const [fg, bg] = themes[id.charAt(id.length - 1)] || themes[0];
+          drawQR(c, fg, bg);
+        }
+      }
+
+      window.addEventListener("load", () => {
+        drawTeasers();
+        // Re-draw on theme toggle handled above
+      });
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 2200);
+      }
+
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener("click", (e) => {
+          const id = a.getAttribute("href").slice(1);
+          const el = document.getElementById(id);
+          if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth" }); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
